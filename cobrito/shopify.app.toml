@@ -1,0 +1,31 @@
+# Configuración de la app de Shopify. Backend: AWS (API Gateway + Lambda en Python), ver /infra.
+# https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "7c60eab24d1e289878942a552cd397fd"
+name = "Cobrito"
+application_url = "https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/app"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = false
+
+[access_scopes]
+# Pedidos (marcar como pagados), borradores (pedidos del agente IA), catálogo e inventario.
+scopes = "read_products,write_products,read_inventory,read_orders,write_orders,write_draft_orders"
+
+[auth]
+redirect_urls = [ "https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/app" ]
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/webhooks/shopify"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+  uri = "https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/webhooks/shopify"
+
+[pos]
+embedded = false

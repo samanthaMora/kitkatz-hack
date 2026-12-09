@@ -1,0 +1,18 @@
+# Bloque de la página de "Gracias": muestra el cobro CoDi (notificación a la app bancaria o QR)
+# y se actualiza solo cuando llega el pago.
+api_version = "2026-10"
+
+[[extensions]]
+name = "codi-gracias"
+handle = "codi-gracias"
+type = "ui_extension"
+uid = "57c385aa-a108-bc1e-2d99-40d4bff3ef21d2cb7d5c"
+
+[[extensions.targeting]]
+module = "./src/Checkout.jsx"
+target = "purchase.thank-you.block.render"
+
+[extensions.capabilities]
+# Llamadas a nuestro backend en AWS (API Gateway + Lambda)
+network_access = true
+api_access = false

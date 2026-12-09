@@ -1,0 +1,4 @@
+# Dependencias de las Lambdas (se empaquetan en una Layer con scripts/build_layer.sh).
+# boto3 ya viene incluido en el runtime de Lambda.
+anthropic>=1.0
+PyJWT>=2.8

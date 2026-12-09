@@ -1,0 +1,10 @@
+.venv/
+build/
+infra/cdk.out/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+.shopify/
+.env
+*.local.json
