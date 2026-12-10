@@ -16,7 +16,7 @@ from ..http import HttpError
 
 EDITABLE = {
     "pey_api_key", "pey_webhook_secret", "display_name", "shipping_flat", "free_shipping_over",
-    "pickup_address", "agent_instructions", "whatsapp_number", "whatsapp_join_code",
+    "pickup_address", "agent_instructions", "whatsapp_number", "whatsapp_join_code", "ask_address",
 }
 SECRET_FIELDS = {"pey_api_key", "pey_webhook_secret"}
 MONEY_FIELDS = {"shipping_flat", "free_shipping_over"}
@@ -63,6 +63,7 @@ def _overview(shop: str, settings: dict) -> dict:
             "whatsapp_webhook": f"{base}/webhooks/whatsapp",
             "twilio_webhook": f"{base}/webhooks/twilio",
             "mcp": f"{base}/mcp/{shop}",
+            "chat": f"{base}/chat/{shop.removesuffix('.myshopify.com')}",
             "live": f"{base}/live/{shop}?t={settings.get('live_token', '')}",
         },
     }
@@ -105,6 +106,7 @@ def _live_data(shop: str) -> dict:
         "shop_name": settings.get("display_name") or shop.split(".")[0].replace("-", " ").title(),
         "whatsapp_number": settings.get("whatsapp_number", ""),
         "whatsapp_join_code": settings.get("whatsapp_join_code", ""),
+        "chat_url": f"{config.public_base_url()}/chat/{shop.removesuffix('.myshopify.com')}",
         "stats": payments.stats(shop),
         "payments": recent,
     }
@@ -125,6 +127,12 @@ def handler(event, context):
             web.admin_page(config.secret("shopify_api_key")),
             extra_headers={"content-security-policy": f"frame-ancestors {ancestors};"},
         )
+
+    if path == "/":
+        return http.html(web.home_page())
+
+    if path == "/privacy":
+        return http.html(web.privacy_page())
 
     if path.startswith("/live/"):
         _live_auth(event)

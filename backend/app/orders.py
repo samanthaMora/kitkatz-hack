@@ -3,7 +3,8 @@ from decimal import Decimal
 
 from . import payments, shopify
 
-CHANNEL_LABEL = {"whatsapp": "WhatsApp + CoDi (agente IA)", "mcp": "Asistente de IA (MCP) + CoDi"}
+CHANNEL_LABEL = {"whatsapp": "WhatsApp + CoDi (agente IA)", "mcp": "Asistente de IA (MCP) + CoDi",
+                 "web": "Chat web + CoDi (agente IA)"}
 
 
 class OrderInputError(ValueError):
@@ -14,14 +15,28 @@ def money(amount) -> str:
     return f"${Decimal(str(amount)):,.2f} MXN"
 
 
+DELIVERY_LABEL = {
+    "envio": "Envío a domicilio",
+    "recoger": "Recoger en tienda",
+    "coordinar": "Por coordinar con la tienda",
+}
+
+
+def asks_address(settings: dict) -> bool:
+    """Por defecto no se pide dirección: la tienda coordina la entrega con el cliente después del pago."""
+    return str(settings.get("ask_address", "")).strip().lower() in ("si", "sí", "1", "true", "yes")
+
+
 def create_agent_order(shop: str, settings: dict, *, items: list, customer_name: str, delivery: str,
                        address: str, notes: str, channel: str, contact: str = "", conversation: str = "") -> tuple[dict, dict]:
     """Crea el borrador con envío según los ajustes de la tienda. Regresa (draft, resumen)."""
     items = [i for i in items if int(i.get("cantidad", 0)) > 0]
     if not items:
         raise OrderInputError("El pedido no tiene artículos.")
-    if delivery not in ("envio", "recoger"):
-        raise OrderInputError("La entrega debe ser 'envio' o 'recoger'.")
+    if not asks_address(settings):
+        delivery, address = "coordinar", ""
+    elif delivery not in ("envio", "recoger"):
+        raise OrderInputError("Esta tienda necesita saber la entrega: 'envio' (con dirección) o 'recoger'.")
     address = (address or "").strip()
     if delivery == "envio" and len(address) < 10:
         raise OrderInputError("Falta la dirección completa de envío (calle, número, colonia, ciudad, CP).")
@@ -31,7 +46,7 @@ def create_agent_order(shop: str, settings: dict, *, items: list, customer_name:
     currency = shopify.shop_info(shop).get("currencyCode", "MXN")
     attrs = [
         {"key": "Canal", "value": CHANNEL_LABEL.get(channel, channel)},
-        {"key": "Entrega", "value": "Envío a domicilio" if delivery == "envio" else "Recoger en tienda"},
+        {"key": "Entrega", "value": DELIVERY_LABEL[delivery]},
     ]
     if contact:
         attrs.append({"key": "Contacto", "value": contact[:255]})
@@ -42,7 +57,7 @@ def create_agent_order(shop: str, settings: dict, *, items: list, customer_name:
         "lineItems": [{"variantId": i["variant_id"], "quantity": int(i["cantidad"])} for i in items],
         "note": "\n".join(filter(None, [
             f"Cliente: {customer_name}",
-            f"Dirección: {address}" if address else "Recoge en tienda",
+            f"Dirección: {address}" if address else f"Entrega: {DELIVERY_LABEL[delivery]}",
             notes,
         ])),
         "customAttributes": attrs,

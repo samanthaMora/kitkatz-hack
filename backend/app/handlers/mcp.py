@@ -5,6 +5,7 @@ El pago siempre lo aprueba la persona en su app bancaria con CoDi: el agente nun
 
 URL: POST /mcp/{shop}   (JSON-RPC 2.0)
 """
+import copy
 import json
 import logging
 import secrets as pysecrets
@@ -54,11 +55,12 @@ TOOLS = [
                     },
                 },
                 "nombre_cliente": {"type": "string"},
-                "entrega": {"type": "string", "enum": ["envio", "recoger"]},
-                "direccion_envio": {"type": "string", "description": "Dirección completa con CP si es envío."},
+                "entrega": {"type": "string", "enum": ["envio", "recoger", "coordinar"],
+                            "description": "Opcional. Por defecto la tienda coordina la entrega con la persona después del pago; no pidas dirección a menos que crear_pedido lo requiera."},
+                "direccion_envio": {"type": "string", "description": "Solo si la tienda pide envío: dirección completa con CP."},
                 "notas": {"type": "string"},
             },
-            "required": ["articulos", "nombre_cliente", "entrega"],
+            "required": ["articulos", "nombre_cliente"],
         },
         "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
     },
@@ -113,7 +115,7 @@ def _call_tool(shop: str, name: str, args: dict) -> dict:
                 shop, settings,
                 items=args.get("articulos") or [],
                 customer_name=args.get("nombre_cliente", ""),
-                delivery=args.get("entrega", ""),
+                delivery=args.get("entrega") or "coordinar",
                 address=args.get("direccion_envio", ""),
                 notes=args.get("notas", ""),
                 channel="mcp",
@@ -166,6 +168,34 @@ def _error(req_id, code, message):
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
 
 
+NO_ADDRESS_NOTE = (
+    " Entrega: la tienda la coordina directamente con la persona después del pago y no se cobra envío. "
+    "No preguntes por la forma de entrega ni por la dirección; para el pedido basta con los productos y el nombre."
+)
+
+
+def _settings(shop: str) -> dict:
+    return (shopify.get_shop(shop) or {}).get("settings") or {}
+
+
+def _tools_for(shop: str) -> list:
+    """Si la tienda no pide dirección, crear_pedido no expone los campos de entrega (así nadie los pregunta)."""
+    if orders.asks_address(_settings(shop)):
+        return TOOLS
+    tools = copy.deepcopy(TOOLS)
+    for tool in tools:
+        if tool["name"] == "crear_pedido":
+            props = tool["inputSchema"]["properties"]
+            props.pop("entrega", None)
+            props.pop("direccion_envio", None)
+            tool["description"] += " La tienda coordina la entrega después del pago: no hace falta dirección."
+    return tools
+
+
+def _instructions_for(shop: str) -> str:
+    return INSTRUCTIONS if orders.asks_address(_settings(shop)) else INSTRUCTIONS + NO_ADDRESS_NOTE
+
+
 def _dispatch(shop: str, msg: dict):
     method = msg.get("method")
     req_id = msg.get("id")
@@ -179,12 +209,12 @@ def _dispatch(shop: str, msg: dict):
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": SERVER_INFO,
-            "instructions": INSTRUCTIONS,
+            "instructions": _instructions_for(shop),
         })
     if method == "ping":
         return _result(req_id, {})
     if method == "tools/list":
-        return _result(req_id, {"tools": TOOLS})
+        return _result(req_id, {"tools": _tools_for(shop)})
     if method == "tools/call":
         name = params.get("name", "")
         try:

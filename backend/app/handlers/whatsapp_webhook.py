@@ -105,6 +105,13 @@ def _meta(event):
             value = change.get("value", {})
             phone_number_id = value.get("metadata", {}).get("phone_number_id", "")
             names = {c.get("wa_id"): c.get("profile", {}).get("name", "") for c in value.get("contacts", [])}
+            for st in value.get("statuses", []):
+                # Meta acepta el envío y avisa después si no se pudo entregar.
+                if st.get("status") == "failed":
+                    log.error("WhatsApp no entregó un mensaje a …%s: %s", str(st.get("recipient_id", ""))[-4:],
+                              [(e.get("code"), e.get("title"), (e.get("error_data") or {}).get("details")) for e in st.get("errors", [])])
+                else:
+                    log.info("WhatsApp estado %s para …%s", st.get("status"), str(st.get("recipient_id", ""))[-4:])
             for msg in value.get("messages", []):
                 if not db.claim_once("wamsg", msg["id"], ttl_seconds=2 * 24 * 3600):
                     continue

@@ -68,7 +68,10 @@ def _meta_post(payload: dict, phone_number_id: str | None = None) -> dict:
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return json.loads(resp.read() or b"{}")
+            data = json.loads(resp.read() or b"{}")
+            if payload.get("to"):
+                log.info("WhatsApp %s aceptado para …%s", payload.get("type"), str(payload["to"])[-4:])
+            return data
     except urllib.error.HTTPError as exc:
         log.error("WhatsApp %s -> %s %s", payload.get("type"), exc.code, exc.read().decode("utf-8", "replace")[:500])
         return {}

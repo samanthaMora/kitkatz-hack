@@ -339,5 +339,6 @@ def stats(shop: str) -> dict:
             "checkout": s.get("channel_checkout", 0),
             "whatsapp": s.get("channel_whatsapp", 0),
             "mcp": s.get("channel_mcp", 0),
+            "web": s.get("channel_web", 0),
         },
     }

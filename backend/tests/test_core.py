@@ -60,7 +60,9 @@ def test_num_ref():
     assert pey.num_ref_from("abc") == "0"
 
 
-def test_mcp_initialize_and_list():
+def test_mcp_initialize_and_list(monkeypatch):
+    settings = {}
+    monkeypatch.setattr(mcp.shopify, "get_shop", lambda shop: {"settings": settings})
     init = mcp._dispatch("demo.myshopify.com", {"jsonrpc": "2.0", "id": 1, "method": "initialize",
                                                 "params": {"protocolVersion": "2025-06-18"}})
     assert init["result"]["protocolVersion"] == "2025-06-18"
@@ -68,6 +70,14 @@ def test_mcp_initialize_and_list():
     tools = mcp._dispatch("demo.myshopify.com", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     names = {t["name"] for t in tools["result"]["tools"]}
     assert names == {"buscar_productos", "crear_pedido", "solicitar_pago_codi", "consultar_pago"}
+    # Por defecto la tienda coordina la entrega: crear_pedido no expone entrega ni dirección.
+    crear = next(t for t in tools["result"]["tools"] if t["name"] == "crear_pedido")
+    assert "entrega" not in crear["inputSchema"]["properties"]
+    assert "dirección" in init["result"]["instructions"]
+    settings["ask_address"] = "si"
+    tools = mcp._dispatch("demo.myshopify.com", {"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
+    crear = next(t for t in tools["result"]["tools"] if t["name"] == "crear_pedido")
+    assert "entrega" in crear["inputSchema"]["properties"]
 
 
 def test_agent_tools_are_strict_and_valid():
@@ -105,3 +115,31 @@ def test_twilio_signature_and_chunks(monkeypatch):
     long = ("palabra " * 400).strip() + "\nfinal"
     parts = whatsapp.chunks(long, 1500)
     assert all(len(p) <= 1500 for p in parts) and " ".join(parts).split() == long.split()
+
+
+def test_asks_address_default_off():
+    from app import orders
+    assert not orders.asks_address({})
+    assert not orders.asks_address({"ask_address": ""})
+    assert orders.asks_address({"ask_address": "si"})
+    assert set(orders.DELIVERY_LABEL) == {"envio", "recoger", "coordinar"}
+
+
+def test_web_channel_prompt_and_phone_required(monkeypatch):
+    from app import agent, db
+    web = agent.system_prompt("Tienda", {}, "", "abcd", agent.CHANNEL_WEB)
+    assert "chat de la tienda en línea" in web and "WhatsApp" not in web and "celular de 10 dígitos" in web
+    assert "por WhatsApp" in agent.system_prompt("Tienda", {}, "", "5678", agent.CHANNEL_WHATSAPP)
+
+    ctx = agent.ToolContext("t.myshopify.com", "web-abc", {"current_draft": "gid://shopify/DraftOrder/1"}, {}, None,
+                            agent.CHANNEL_WEB)
+    ctx.last_user_text = "sí confirmo"
+    monkeypatch.setattr(db, "increment", lambda *a, **k: 1)
+    out = agent._tool_cobrar(ctx, {"confirmacion_del_cliente": "sí confirmo", "celular": ""})
+    assert not out["ok"] and "celular" in out["error"]
+
+
+def test_chat_page_escapes_shop_name():
+    from app import web
+    page = web.chat_page("t.myshopify.com", "<b>Tía</b>")
+    assert "&lt;b&gt;Tía&lt;/b&gt;" in page and '"t.myshopify.com"' in page and "__" not in page.replace("__proto__", "")

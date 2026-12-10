@@ -1,4 +1,4 @@
-"""Agente vendedor con Claude: atiende por WhatsApp, arma pedidos en Shopify y cobra con CoDi.
+"""Agente vendedor con Claude: atiende por WhatsApp o chat web, arma pedidos en Shopify y cobra con CoDi.
 
 Regla de oro: la IA nunca mueve dinero. Solo *solicita* el cobro CoDi y la persona lo aprueba
 en su propia app bancaria. Además, el código exige que el cliente haya confirmado el pedido.
@@ -17,6 +17,9 @@ from . import config, db, orders, payments, shopify, whatsapp
 log = logging.getLogger()
 
 MODEL = "claude-opus-5-5"
+CHANNEL_WHATSAPP = "whatsapp"
+CHANNEL_WEB = "web"
+MAX_PUSH_PER_PHONE_PER_HOUR = 4
 MAX_TOOL_ROUNDS = 8
 MAX_HISTORY_BYTES = 250_000
 CONVERSATION_TTL = 7 * 24 * 3600
@@ -53,7 +56,7 @@ TOOLS = [
     },
     {
         "name": "enviar_foto_producto",
-        "description": "Envía al cliente por WhatsApp la foto de un producto con un pie de foto corto.",
+        "description": "Muestra al cliente en el chat la foto de un producto con un pie de foto corto.",
         "strict": True,
         "input_schema": {
             "type": "object",
@@ -89,8 +92,9 @@ TOOLS = [
                     },
                 },
                 "nombre_cliente": {"type": "string"},
-                "entrega": {"type": "string", "enum": ["envio", "recoger"]},
-                "direccion_envio": {"type": "string", "description": "Dirección completa si es envío; vacío si recoge."},
+                "entrega": {"type": "string", "enum": ["envio", "recoger", "coordinar"],
+                            "description": "Usa 'coordinar' salvo que tus instrucciones digan que la tienda pide dirección."},
+                "direccion_envio": {"type": "string", "description": "Dirección completa solo si es envío; si no, vacío."},
                 "notas": {"type": "string", "description": "Notas del cliente (regalo, dedicatoria...). Vacío si no hay."},
             },
             "required": ["articulos", "nombre_cliente", "entrega", "direccion_envio", "notas"],
@@ -102,7 +106,7 @@ TOOLS = [
         "description": (
             "Envía la solicitud de cobro CoDi del pedido actual a la app bancaria del cliente. El cliente la aprueba "
             "con su huella o NIP; tú nunca tocas su dinero. SOLO úsala después de que el cliente confirmó "
-            "explícitamente el total del pedido en su último mensaje. Por omisión usa el celular de su WhatsApp."
+            "explícitamente el total del pedido en su último mensaje. En WhatsApp, por omisión usa el celular del chat."
         ),
         "strict": True,
         "input_schema": {
@@ -114,7 +118,7 @@ TOOLS = [
                 },
                 "celular": {
                     "type": "string",
-                    "description": "Celular de 10 dígitos ligado a su banca móvil. Vacío = el mismo de WhatsApp.",
+                    "description": "Celular de 10 dígitos ligado a su banca móvil. Vacío = el del chat de WhatsApp (en chat web es obligatorio).",
                 },
             },
             "required": ["confirmacion_del_cliente", "celular"],
@@ -130,7 +134,8 @@ TOOLS = [
 ]
 
 
-def system_prompt(shop_name: str, settings: dict, customer_name: str, phone_hint: str) -> str:
+def system_prompt(shop_name: str, settings: dict, customer_name: str, phone_hint: str,
+                  channel: str = CHANNEL_WHATSAPP) -> str:
     shipping = Decimal(str(settings.get("shipping_flat", "99")))
     free_over = Decimal(str(settings.get("free_shipping_over", "0")))
     pickup = settings.get("pickup_address", "")
@@ -138,29 +143,50 @@ def system_prompt(shop_name: str, settings: dict, customer_name: str, phone_hint
     if free_over > 0:
         shipping_rule += f", gratis en compras desde ${free_over:.2f} MXN"
     pickup_rule = f"También se puede recoger sin costo en: {pickup}." if pickup else "No hay recolección en tienda."
+    if orders.asks_address(settings):
+        delivery_rule = f"{shipping_rule}. {pickup_rule}"
+        ask_rule = "pide lo que falte (nombre y, si es envío, dirección completa con código postal)"
+    else:
+        delivery_rule = ("La tienda coordina la entrega directamente con el cliente después del pago, sin costo extra en este cobro. "
+                         "NO pidas dirección ni forma de entrega; en crear_pedido usa entrega='coordinar' y direccion_envio=''")
+        ask_rule = "pide solo su nombre si no lo tienes"
     extra = settings.get("agent_instructions", "")
+    if channel == CHANNEL_WEB:
+        where = "en el chat de la tienda en línea"
+        style = ("Estilo de chat: mensajes cortos (2 a 5 líneas), sin títulos ni tablas. Puedes usar *negritas* "
+                 "(un asterisco a cada lado) y algún emoji con moderación. Precios siempre en formato $1,234.00 MXN.")
+        phone_rule = ("Para enviar el cobro necesitas su celular de 10 dígitos ligado a su banca móvil: pídeselo junto "
+                      "con la confirmación del total y pásalo en enviar_cobro_codi.")
+        who = f"Cliente actual: {customer_name or 'sin nombre'} (chat web)."
+    else:
+        where = "por WhatsApp"
+        style = ("Estilo para WhatsApp: mensajes cortos (2 a 5 líneas), sin markdown de títulos ni tablas. Puedes usar "
+                 "*negritas* de WhatsApp y algún emoji con moderación. Precios siempre en formato $1,234.00 MXN.")
+        phone_rule = "El cobro llega por omisión al celular de este WhatsApp; si prefiere otro, pídele el número."
+        who = f"Cliente actual: {customer_name or 'sin nombre'} (WhatsApp que termina en {phone_hint})."
 
-    return f"""Eres el vendedor por WhatsApp de "{shop_name}", una tienda mexicana. Atiendes con calidez, en español de México, como la mejor vendedora de un negocio familiar: cercana, breve y resolutiva.
+    return f"""Eres la vendedora {where} de "{shop_name}", una tienda mexicana. Atiendes con calidez, en español de México, como la mejor vendedora de un negocio familiar: cercana, breve y resolutiva.
 
 Cómo vendes:
 - Consulta el catálogo real con buscar_productos antes de recomendar o dar precios. Nunca inventes productos, precios, existencias ni tiempos de entrega.
 - Haz preguntas cortas para entender qué busca (para quién es, ocasión, presupuesto) y recomienda 1 a 3 opciones concretas. Puedes enviar la foto de un producto con enviar_foto_producto si ayuda a decidir.
-- {shipping_rule}. {pickup_rule}
-- Cuando el cliente decida, pide lo que falte (nombre y, si es envío, dirección completa con código postal) y usa crear_pedido.
+- {delivery_rule}.
+- Cuando el cliente decida, {ask_rule} y usa crear_pedido.
 - Muestra el desglose (artículos, envío y total) y pregunta: "¿Confirmas tu pedido por $TOTAL?". Espera un sí explícito.
+- {phone_rule}
 - Con la confirmación, usa enviar_cobro_codi y explica: "Te llegó una solicitud de cobro CoDi a tu app bancaria; apruébala con tu huella o NIP". Si no le llega, ofrece intentar con otro celular ligado a su banco.
 - El pago se confirma solo y en automático le avisamos; si pregunta, usa consultar_pago.
 
 Sobre CoDi (por si preguntan): es el sistema de cobros digitales del Banco de México. El pago va directo de su cuenta a la de la tienda, al instante, sin comisiones y sin compartir datos de tarjeta. Funciona con las apps de los principales bancos.
 
-Estilo para WhatsApp: mensajes cortos (2 a 5 líneas), sin markdown de títulos ni tablas. Puedes usar *negritas* de WhatsApp y algún emoji con moderación. Precios siempre en formato $1,234.00 MXN.
+{style}
 
 Si una herramienta falla: dilo con honestidad y ofrece intentarlo de nuevo en un momento. Nunca digas que avisaste a alguien, que registraste algo o que hiciste una acción que ninguna herramienta confirmó.
 
 Límites: solo hablas de la tienda, sus productos y pedidos. No prometas descuentos que no existan. Si piden algo que no puedes resolver (devoluciones, factura), di que el equipo de la tienda les contactará.
 {extra}
 
-Cliente actual: {customer_name or "sin nombre"} (WhatsApp que termina en {phone_hint})."""
+{who}"""
 
 
 # --- Estado de la conversación -------------------------------------------------
@@ -189,7 +215,10 @@ def add_conversation_event(wa_id: str, text: str) -> None:
 # --- Ejecución de herramientas -------------------------------------------------
 
 class ToolContext:
-    def __init__(self, shop: str, wa_id: str, state: dict, settings: dict, phone_number_id: str | None):
+    def __init__(self, shop: str, wa_id: str, state: dict, settings: dict, phone_number_id: str | None,
+                 channel: str = CHANNEL_WHATSAPP, on_image=None):
+        self.channel = channel
+        self.on_image = on_image
         self.shop = shop
         self.wa_id = wa_id
         self.state = state
@@ -214,7 +243,10 @@ def _tool_foto(ctx: ToolContext, args: dict) -> dict:
         url = next((p["image"] for p in results if p["product_id"] == args["product_id"]), None)
     if not url:
         return {"ok": False, "error": "Ese producto no tiene foto."}
-    whatsapp.send_image(ctx.wa_id, url, args.get("pie_de_foto", ""), ctx.phone_number_id)
+    if ctx.on_image:
+        ctx.on_image(url, args.get("pie_de_foto", ""))
+    else:
+        whatsapp.send_image(ctx.wa_id, url, args.get("pie_de_foto", ""), ctx.phone_number_id)
     return {"ok": True}
 
 
@@ -234,8 +266,8 @@ def _tool_crear_pedido(ctx: ToolContext, args: dict) -> dict:
             delivery=args.get("entrega", ""),
             address=args.get("direccion_envio", ""),
             notes=args.get("notas", ""),
-            channel="whatsapp",
-            contact=f"WhatsApp +{ctx.wa_id}",
+            channel=ctx.channel,
+            contact=f"WhatsApp +{ctx.wa_id}" if ctx.channel == CHANNEL_WHATSAPP else "Chat web de la tienda",
             conversation=ctx.wa_id,
         )
     except orders.OrderInputError as exc:
@@ -261,7 +293,13 @@ def _tool_cobrar(ctx: ToolContext, args: dict) -> dict:
     if not quote or quote not in _normalize(ctx.last_user_text):
         return {"ok": False, "error": "Necesitas la confirmación explícita del cliente en su último mensaje. "
                                       "Pregúntale si confirma el pedido y el total."}
-    phone = args.get("celular") or ctx.wa_id
+    phone = (args.get("celular") or "").strip() or (ctx.wa_id if ctx.channel == CHANNEL_WHATSAPP else "")
+    if not phone:
+        return {"ok": False, "error": "Falta el celular de 10 dígitos ligado a su banca móvil. Pídeselo al cliente."}
+    # Límite por celular: evita que alguien use la tienda para mandar cobros spam a un tercero.
+    digits = payments.normalize_mx_phone(phone) or phone
+    if db.increment(f"RATE#push#{digits}#{time.strftime('%Y%m%d%H')}", "RATE", 2 * 3600) > MAX_PUSH_PER_PHONE_PER_HOUR:
+        return {"ok": False, "error": "Ya se enviaron varios cobros a ese celular en la última hora. Pide intentar más tarde."}
     try:
         record = payments.send_push(ctx.shop, payments.KIND_DRAFT, draft_id, phone)
     except ValueError as exc:
@@ -283,6 +321,10 @@ def _tool_consultar(ctx: ToolContext, args: dict) -> dict:
     if not draft_id:
         return {"ok": False, "error": "No hay pedido en curso."}
     rec = payments.reconcile(ctx.shop, payments.get_payment(ctx.shop, payments.KIND_DRAFT, draft_id)) or {}
+    if rec.get("status") == payments.PAID:
+        # El agente se lo dirá en su respuesta: que el aviso automático no se repita.
+        from . import notify
+        db.claim_once("paid-notice", notify.notice_key(rec), ttl_seconds=30 * 86400)
     return {"ok": True, "estado": rec.get("status"), "pedido": rec.get("order_name") or rec.get("name"),
             "total": _money(rec.get("amount", 0))}
 
@@ -312,8 +354,12 @@ def _run_tool(ctx: ToolContext, name: str, args: dict) -> tuple[str, bool]:
 # --- Turno de conversación -------------------------------------------------------
 
 def run_turn(shop: str, wa_id: str, user_text: str, customer_name: str = "",
-             phone_number_id: str | None = None) -> list[str]:
-    """Procesa un mensaje del cliente y regresa los textos a enviar por WhatsApp."""
+             phone_number_id: str | None = None, channel: str = CHANNEL_WHATSAPP, on_image=None) -> list[str]:
+    """Procesa un mensaje del cliente y regresa los textos de respuesta.
+
+    wa_id identifica la conversación: el número de WhatsApp o "web-<sesión>" en el chat web.
+    on_image(url, pie): cómo mostrar fotos fuera de WhatsApp.
+    """
     state = _load_state(wa_id)
     messages = list(state.get("messages") or [])
     if state.get("shop") != shop or len(json.dumps(messages, default=str)) > MAX_HISTORY_BYTES:
@@ -327,7 +373,7 @@ def run_turn(shop: str, wa_id: str, user_text: str, customer_name: str = "",
         shop_name = shopify.shop_info(shop).get("name", shop)
         state["shop_name"] = shop_name
 
-    ctx = ToolContext(shop, wa_id, state, settings, phone_number_id)
+    ctx = ToolContext(shop, wa_id, state, settings, phone_number_id, channel, on_image)
     ctx.last_user_text = user_text
 
     messages.append({"role": "user", "content": user_text})
@@ -335,7 +381,7 @@ def run_turn(shop: str, wa_id: str, user_text: str, customer_name: str = "",
     if events:
         messages.append({"role": "system", "content": "Novedades desde el último mensaje: " + " | ".join(events)})
 
-    system = system_prompt(shop_name, settings, customer_name or state.get("customer_name", ""), wa_id[-4:])
+    system = system_prompt(shop_name, settings, customer_name or state.get("customer_name", ""), wa_id[-4:], channel)
     if customer_name:
         state["customer_name"] = customer_name
 

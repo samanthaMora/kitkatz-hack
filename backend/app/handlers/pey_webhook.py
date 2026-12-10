@@ -1,15 +1,11 @@
 """Webhook de pey: un pago CoDi fue recibido -> se marca el pedido como pagado en Shopify."""
 import logging
 
-from .. import agent, db, http, payments, pey, shopify, whatsapp
+from .. import db, http, notify, payments, pey, shopify
 
 log = logging.getLogger()
 
 PAYMENT_EVENTS = {"codi.qr.payment_received", "codi.pn.payment_received"}
-
-
-def _money(amount) -> str:
-    return f"${float(amount):,.2f} MXN"
 
 
 def handler(event, context):
@@ -43,22 +39,5 @@ def handler(event, context):
         return http.respond(500, {"error": "retry"})
 
     # El pago ya quedó registrado: avisar al cliente es "best effort" y nunca provoca reintentos.
-    if record and record.get("channel") == "whatsapp" and record.get("conversation"):
-        _notify_whatsapp(record)
+    notify.payment_received(record)
     return http.respond(200, {"ok": True})
-
-
-def _notify_whatsapp(record: dict) -> None:
-    wa_id = record["conversation"]
-    try:
-        agent.add_conversation_event(
-            wa_id, f"El cliente pagó con CoDi. Pedido {record.get('order_name')} confirmado y pagado; ya se le avisó."
-        )
-        whatsapp.send_text(
-            wa_id,
-            f"✅ *¡Pago recibido!* Gracias por tu compra.\n"
-            f"Tu pedido *{record.get('order_name')}* por {_money(record['amount'])} está confirmado. "
-            f"Te avisaremos cuando vaya en camino 📦",
-        )
-    except Exception:  # noqa: BLE001
-        log.exception("No se pudo avisar por WhatsApp del pago de %s", record.get("name"))

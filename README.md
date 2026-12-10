@@ -3,7 +3,7 @@
 Cobrito permite que una tienda de Shopify cobre con **CoDi** (Banco de México) en tres canales:
 
 1. **Checkout de Shopify**: método de pago "Paga con CoDi". En la página de gracias, el cliente recibe la solicitud de cobro en su app bancaria o escanea un QR. Cuando paga, el pedido se marca como pagado automáticamente.
-2. **Vendedor por WhatsApp con Claude**: el agente busca en el catálogo real, arma el pedido, pide confirmación explícita y envía el cobro CoDi a la app bancaria del cliente.
+2. **Vendedora con IA (Claude) en un chat web**: sin instalar nada, el cliente abre `/chat/<tienda>`; el agente busca en el catálogo real, arma el pedido, pide confirmación explícita y envía el cobro CoDi a la app bancaria del cliente. El mismo agente funciona por WhatsApp (Meta Cloud API o Twilio).
 3. **Servidor MCP**: cualquier asistente de IA puede comprar en la tienda. La persona aprueba el pago en su app bancaria; la IA nunca toca el dinero.
 
 Incluye un panel para el comercio dentro de Shopify Admin y una pantalla en vivo de pagos.
