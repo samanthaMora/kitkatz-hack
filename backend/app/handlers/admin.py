@@ -13,7 +13,7 @@ import secrets as pysecrets
 import time
 from decimal import Decimal, InvalidOperation
 
-from .. import config, db, groups, http, payments, pey, shopify, web, whatsapp
+from .. import casa_pages, config, db, directory, groups, http, payments, pey, shopify, web, whatsapp
 from ..http import HttpError
 
 log = logging.getLogger()
@@ -21,7 +21,7 @@ log = logging.getLogger()
 EDITABLE = {
     "pey_api_key", "pey_webhook_secret", "display_name", "shipping_flat", "free_shipping_over",
     "pickup_address", "agent_instructions", "whatsapp_number", "whatsapp_join_code", "ask_address",
-    "directory", "directory_description",
+    "directory", "directory_description", "slug",
 }
 SECRET_FIELDS = {"pey_api_key", "pey_webhook_secret"}
 MONEY_FIELDS = {"shipping_flat", "free_shipping_over"}
@@ -86,7 +86,7 @@ def _overview(shop: str, settings: dict) -> dict:
         },
         "urls": {
             "base": base,
-            "super_store": f"{base}/super/{shop.removesuffix('.myshopify.com')}",
+            "super_store": f"{base}/t/{settings.get('slug') or shop.removesuffix('.myshopify.com')}",
             "pey_webhook": payments.pey_webhook_url(shop),
             "whatsapp_webhook": f"{base}/webhooks/whatsapp",
             "twilio_webhook": f"{base}/webhooks/twilio",
@@ -103,6 +103,8 @@ def _save_settings(shop: str, settings: dict, body: dict) -> dict:
         if key not in EDITABLE:
             continue
         value = str(value if value is not None else "").strip()
+        if key == "slug":
+            value = directory.claim_slug(shop, value, settings.get("slug", ""))
         if key in SECRET_FIELDS and (not value or value.startswith("••••")):
             continue  # no se cambió
         if key in MONEY_FIELDS and value:
@@ -112,6 +114,7 @@ def _save_settings(shop: str, settings: dict, body: dict) -> dict:
                 raise HttpError(400, f"{key} debe ser un número", "invalid_number") from exc
         settings[key] = value[:2000]
     db.update(f"SHOP#{shop}", "META", {"settings": settings})
+    db.delete("DIRCACHE", "META")  # el directorio de tiendas muestra el nombre y la descripción nuevos
     return settings
 
 
@@ -155,7 +158,7 @@ def handler(event, context):
         )
 
     if path == "/":
-        return http.html(web.home_page(config.public_base_url()))
+        return http.html(casa_pages.directory_page())
 
     if path == "/privacy":
         return http.html(web.privacy_page())

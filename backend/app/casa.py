@@ -6,9 +6,12 @@ quieren pedir, el total se paga con CoDi: uno paga todo, parejo entre todos o ca
 Modelo en DynamoDB (pk=CASA#{cid}):
   META            la casa: tienda, nombre, dirección, ronda de pago vigente, "lo de siempre"
   P#{pid}         persona: nombre, celular para sus cobros, hash de su llave
-  I#{pid}#{var}   producto en la lista (quién lo pidió y cuántos)
+  I#{pid}#{var}   producto en la lista (quién lo pidió, cuántos y de qué tienda)
   C#{ts}          mensaje del chat compartido (persona, asistente o aviso)
   IMG#{ts}        foto de una lista escrita a mano (se borra sola en 24 h)
+
+Varias tiendas: la casa tiene una tienda activa (META.shop) que cualquiera puede cambiar. Cada tienda guarda su
+propia lista y recibe su propio pedido.
 
 El cobro reutiliza el motor de pedidos en grupo (groups.py): una "ronda" es un grupo con las partes ya calculadas.
 """
@@ -46,17 +49,72 @@ def _money(amount) -> str:
     return f"${Decimal(str(amount)):,.2f}"
 
 
+# --- Tiendas registradas -----------------------------------------------------------------
+
+STORES_TTL = 60
+
+
+ID_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # sin 0/o, 1/i/l: el link se puede dictar
+
+
+def short_id(length: int = 8) -> str:
+    return "".join(pysecrets.choice(ID_ALPHABET) for _ in range(length))
+
+
+def handle(shop: str) -> str:
+    return shop.removesuffix(".myshopify.com")
+
+
+def stores() -> list[dict]:
+    """Tiendas que instalaron Cobrito y ya cobran con CoDi (cacheado: la app lo consulta en cada polling)."""
+    now = int(time.time())
+    cached = db.get("DIRCACHE", "META")
+    if cached and now - int(cached.get("at") or 0) < STORES_TTL:
+        return cached.get("stores") or []
+    out = [{"shop": e["tienda"], "id": e.get("slug") or handle(e["tienda"]), "name": e["nombre"],
+            "description": e.get("descripcion") or ""} for e in directory.listed_shops()]
+    out.sort(key=lambda e: e["name"].lower())
+    db.put({"pk": "DIRCACHE", "sk": "META", "at": now, "stores": out, "ttl": now + 3600})
+    return out
+
+
+def _item_shop(casa: dict, item: dict) -> str:
+    return item.get("shop") or casa.get("home_shop") or casa["shop"]
+
+
+def switch_shop(casa: dict, person: dict, target: str) -> dict:
+    """Cambia la tienda activa de la casa. La lista de cada tienda se conserva."""
+    target = str(target or "").strip().lower()
+    store = next((e for e in stores() if target in (e["id"], e["shop"], handle(e["shop"]))), None)
+    if not store:
+        raise CasaError(404, "Esa tienda no está registrada", "store_not_found")
+    if store["shop"] == casa["shop"]:
+        return store
+    _require_no_round(casa)
+    values = {"shop": store["shop"], "home_shop": casa.get("home_shop") or casa["shop"]}
+    db.update(casa["pk"], "META", values)
+    casa.update(values)
+    db.put({"pk": f"SHOP#{store['shop']}", "sk": f"CASA#{casa['cid']}", "cid": casa["cid"], "name": casa["name"],
+            "created_at": int(time.time()), "ttl": casa["ttl"]})
+    post(casa["cid"], "notice", f"🏪 {person['name']} cambió de tienda: ahora la lista es de {store['name']}")
+    return store
+
+
 # --- Casa y personas -------------------------------------------------------------------
 
 def create(shop: str, body: dict) -> tuple[str, str]:
     name = groups._clean(body.get("name"), 40) or "Mi casa"
     address = groups.clean_address(body.get("address"))
     groups.require_codi(shop)
-    cid = pysecrets.token_urlsafe(8)
     now = int(time.time())
-    casa = {"pk": _pk(cid), "sk": "META", "cid": cid, "shop": shop, "name": name, "address": address,
-            "created_at": now, "ttl": now + CASA_TTL_DAYS * 86400}
-    db.put(casa)
+    for _ in range(5):  # el id es corto: si ya existe, se intenta con otro en vez de pisar una casa
+        cid = short_id()
+        casa = {"pk": _pk(cid), "sk": "META", "cid": cid, "shop": shop, "name": name, "address": address,
+                "created_at": now, "ttl": now + CASA_TTL_DAYS * 86400}
+        if db.put(casa, condition="attribute_not_exists(pk)"):
+            break
+    else:
+        raise CasaError(503, "No se pudo crear la casa, intenta de nuevo", "busy")
     db.put({"pk": f"SHOP#{shop}", "sk": f"CASA#{cid}", "cid": cid, "name": name, "created_at": now,
             "ttl": casa["ttl"]})
     _, key = join(casa, body.get("person"), body.get("phone"))
@@ -196,7 +254,7 @@ def add_item(casa: dict, person: dict, variant_ref: str, qty: int) -> dict | Non
     if not current and len(raw_items(casa["cid"])) >= MAX_LIST_ITEMS:
         raise CasaError(409, "La lista ya está muy larga", "list_full")
     db.put({"pk": casa["pk"], "sk": sk, "variant_id": variant["variant_id"], "pid": person["pid"],
-            "name": person["name"], "qty": new_qty, "added_at": int((current or {}).get("added_at") or time.time()),
+            "shop": casa["shop"], "name": person["name"], "qty": new_qty, "added_at": int((current or {}).get("added_at") or time.time()),
             "ttl": casa["ttl"]})
     return variant
 
@@ -240,9 +298,18 @@ def list_view(casa: dict) -> dict:
     return {"items": items, "total": str(total), "count": sum(r["qty"] for r in items)}
 
 
+def usual_for(casa: dict) -> list[dict]:
+    """El último pedido de la casa en la tienda activa."""
+    by_shop = casa.get("usuals") or {}
+    if casa["shop"] in by_shop:
+        return by_shop[casa["shop"]] or []
+    home = casa.get("home_shop") or casa["shop"]
+    return (casa.get("usual") or []) if casa["shop"] == home else []
+
+
 def add_usual(casa: dict, person: dict) -> int:
     added = 0
-    for line in casa.get("usual") or []:
+    for line in usual_for(casa):
         if add_item(casa, person, line["variant_id"], int(line["qty"])):
             added += 1
     return added
@@ -400,6 +467,8 @@ def on_closed(group: dict, paid: list[dict]) -> None:
     full = bool(group.get("all_or_nothing"))
     ordered: dict[str, int] = {}
     for it in raw_items(cid):
+        if _item_shop(casa, it) != group["shop"]:
+            continue
         if full or it["pid"] in paid_pids:
             ordered[it["variant_id"]] = ordered.get(it["variant_id"], 0) + int(it["qty"])
             db.delete(it["pk"], it["sk"])
@@ -408,7 +477,8 @@ def on_closed(group: dict, paid: list[dict]) -> None:
                                               "at": int(time.time()), "people": len(paid)},
               "orders": int(casa.get("orders") or 0) + 1}
     if ordered:
-        values["usual"] = [{"variant_id": v, "qty": q} for v, q in ordered.items()]
+        values["usuals"] = {**(casa.get("usuals") or {}),
+                            group["shop"]: [{"variant_id": v, "qty": q} for v, q in ordered.items()]}
     db.update(casa["pk"], "META", values)
     shop_name = directory.shop_name(group["shop"])
     post(cid, "notice", f"📦 ¡Listo el súper! Pedido {group.get('order_name')} por {_money(total)} "
@@ -430,7 +500,14 @@ def state(casa: dict, me: dict | None, after: int = 0) -> dict:
     out["list"] = list_view(casa)
     out["messages"] = [message_view(m) for m in timeline(casa["cid"], after)]
     out["typing"] = int(casa.get("typing_until") or 0) > int(time.time())
-    out["usual"] = bool(casa.get("usual"))
+    out["usual"] = bool(usual_for(casa))
+    counts: dict[str, int] = {}
+    for it in raw_items(casa["cid"]):
+        shop = _item_shop(casa, it)
+        counts[shop] = counts.get(shop, 0) + int(it["qty"])
+    out["shop"] = handle(casa["shop"])
+    out["stores"] = [{"id": e["id"], "name": e["name"], "description": e["description"],
+                      "count": counts.get(e["shop"], 0), "active": e["shop"] == casa["shop"]} for e in stores()]
     out["last_order"] = casa.get("last_order")
     group = current_round(casa)
     if group:

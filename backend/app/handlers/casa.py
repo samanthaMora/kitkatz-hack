@@ -1,5 +1,8 @@
 """La lista del súper de la casa: página de la tienda, app de la casa y su API.
 
+GET  /  y  /super              -> portada con el directorio de tiendas registradas
+GET  /t/{tienda}               -> link corto de la tienda (nombre corto o dominio de Shopify); /super/{tienda} sigue vivo
+GET  /api/super                -> lista de tiendas con una muestra de su catálogo
 GET  /super/{shop}             -> página de la tienda: "haz el súper de tu casa platicando"
 POST /api/super/{shop}         -> {name, person, phone, address} crea la casa; regresa {id, key}
 GET  /c/{cid}                  -> la app de la casa (chat con el asistente + lista compartida)
@@ -7,6 +10,7 @@ GET  /api/c/{cid}?after=ts     -> estado: personas, lista, mensajes nuevos, pago
 POST /api/c/{cid}/entrar       -> {name, phone} unirse a la casa
 POST /api/c/{cid}/mensaje      -> {text, image?} mensaje al chat; el asistente contesta de forma asíncrona
 POST /api/c/{cid}/lista        -> {variant_id, delta} agregar o quitar a mano
+POST /api/c/{cid}/tienda       -> {shop} cambia la tienda activa (cada tienda guarda su lista)
 POST /api/c/{cid}/siempre      -> agrega lo del último pedido
 POST /api/c/{cid}/celular      -> {phone} registra el celular para los cobros
 POST /api/c/{cid}/pagar        -> {mode: uno|parejo|cada_quien} arma el pedido y manda los cobros CoDi
@@ -51,7 +55,7 @@ def _invoke_worker(payload: dict) -> None:
 
 def _shop(event) -> str:
     try:
-        shop = groups.normalize_shop((event.get("pathParameters") or {}).get("shop", ""))
+        shop = groups.normalize_shop(directory.resolve((event.get("pathParameters") or {}).get("shop", "")))
     except HttpError as exc:
         raise casa.CasaError(404, "Tienda no encontrada", "not_found") from exc
     if not db.get(f"SHOP#{shop}", "META"):
@@ -82,7 +86,7 @@ def handler(event, context):
     try:
         return _route(event)
     except groups.GroupError as err:
-        if http.path(event).startswith(("/super/", "/c/")):
+        if http.path(event).startswith(("/super/", "/t/", "/c/")):
             return http.html(casa_pages.missing_page(err.message), err.status)
         return http.respond(err.status, {"error": {"code": err.code, "message": err.message}})
 
@@ -91,7 +95,22 @@ def _route(event):
     route = http.path(event)
     method = http.method(event)
 
-    if route.startswith("/super/"):
+    if route in ("/super", "/super/"):
+        return http.html(casa_pages.directory_page())
+
+    if route in ("/api/super", "/api/super/"):
+        out = []
+        for e in casa.stores():
+            try:
+                products = groups.catalog(e["shop"])
+            except Exception:  # noqa: BLE001 - una tienda caída no tumba el directorio
+                log.exception("No se pudo leer el catálogo de %s", e["shop"])
+                products = []
+            out.append({"id": e["id"], "name": e["name"], "description": e["description"], "count": len(products),
+                        "sample": [{"title": p["title"], "image": p["image"]} for p in products[:4]]})
+        return http.respond(200, {"stores": out})
+
+    if route.startswith(("/super/", "/t/")):
         shop = _shop(event)
         return http.html(casa_pages.store_page(shop, directory.shop_name(shop)))
 
@@ -174,6 +193,11 @@ def _route(event):
         elif delta < 0:
             casa.remove_item(house, me, body.get("variant_id"), -delta)
         return state(after)
+
+    if action == "tienda":
+        casa.switch_shop(house, me, body.get("shop"))
+        fresh = db.get(house["pk"], "META") or house
+        return state(after, products=groups.catalog(fresh["shop"]))
 
     if action == "siempre":
         casa._require_no_round(house)

@@ -247,6 +247,8 @@ class _FakeDb:
         return dict(item) if item else None
 
     def put(self, item, condition=None):
+        if condition == "attribute_not_exists(pk)" and (item["pk"], item["sk"]) in self.items:
+            return False
         self.items[(item["pk"], item["sk"])] = dict(item)
         return True
 
@@ -256,6 +258,9 @@ class _FakeDb:
             return False
         item.update(values)
         return True
+
+    def delete(self, pk, sk):
+        self.items.pop((pk, sk), None)
 
     def add_counters(self, pk, sk, counters):
         item = self.items.setdefault((pk, sk), {"pk": pk, "sk": sk})
@@ -371,9 +376,14 @@ def _casa_env(monkeypatch):
     monkeypatch.setattr(directory, "shop_name", lambda shop, item=None: "Súper")
     monkeypatch.setattr(payments, "pey_credentials", lambda shop: ("k", "s"))
     monkeypatch.setattr(groups, "catalog", lambda shop: [
+        {"id": "P9", "title": "Curitas", "image": "", "variants": [{"id": "gid://shopify/ProductVariant/99", "title": "", "price": "0.03"}]},
+    ] if shop.startswith("f.") else [
         {"id": "P1", "title": "Leche", "image": "", "variants": [{"id": "gid://shopify/ProductVariant/11", "title": "", "price": "0.01"}]},
         {"id": "P2", "title": "Huevo", "image": "", "variants": [{"id": "gid://shopify/ProductVariant/22", "title": "", "price": "0.02"}]},
     ])
+    monkeypatch.setattr(casa, "stores", lambda: [
+        {"shop": "t.myshopify.com", "id": "t", "name": "Súper", "description": "Abarrotes"},
+        {"shop": "f.myshopify.com", "id": "f", "name": "Farmacia", "description": "Medicinas y cuidado personal"}])
     monkeypatch.setattr(casa, "timeline", lambda cid, after=0, limit=200: sorted(
         (dict(v) for (pk, sk), v in fake.items.items() if pk == f"CASA#{cid}" and sk.startswith("C#") and v["ts"] > after),
         key=lambda m: m["ts"]))
@@ -472,3 +482,68 @@ def test_casa_pages_and_image_validation(monkeypatch):
         handler._store_image("abcDEF12345", base64.b64encode(b"no soy una imagen").decode())
     with pytest.raises(casa.CasaError):
         handler._store_image("abcDEF12345", "%%%")
+
+
+def test_casa_one_list_per_store(monkeypatch):
+    from app import casa, casa_agent, groups
+    fake, pushes, drafts = _casa_env(monkeypatch)
+    cid, key = casa.create("t.myshopify.com", {"name": "Depa", "person": "Ana", "phone": "5512345678",
+                                               "address": {"address1": "x 1", "city": "CDMX", "zip": "06600"}})
+    house = casa.load(cid)
+    ana = casa.person_for(cid, *key.split("."))
+    casa.add_item(house, ana, "11", 2)
+
+    # Cambiar de tienda: la lista del súper se conserva y la farmacia empieza vacía.
+    with pytest.raises(groups.GroupError):
+        casa.switch_shop(house, ana, "no-existe")
+    out = casa_agent._run_tool(house, ana, "cambiar_de_tienda", {"tienda": "f"})
+    assert "Farmacia" in out and "id 99: Curitas" in out and "La lista está vacía" in out
+    house = casa.load(cid)
+    assert house["shop"] == "f.myshopify.com" and house["home_shop"] == "t.myshopify.com"
+    assert casa.add_item(house, ana, "11", 1) is None  # la leche no existe en la farmacia
+    casa.add_item(house, ana, "99", 1)
+    st = casa.state(house, ana)
+    assert st["shop"] == "f" and st["list"]["total"] == "0.03"
+    assert {s["id"]: (s["count"], s["active"]) for s in st["stores"]} == {"t": (2, False), "f": (1, True)}
+
+    # Pedir en la farmacia no toca la lista del súper, y "lo de siempre" es por tienda.
+    group = casa.checkout(house, ana, "uno")
+    assert group["shop"] == "f.myshopify.com"
+    with pytest.raises(groups.GroupError):
+        casa.switch_shop(casa.load(cid), ana, "t")  # no se cambia de tienda mientras se paga
+    groups.handle_payment("f.myshopify.com", {"amount": "0.03", "metadata": {
+        "externalMetadata": {"shop": "f.myshopify.com", "kind": "group", "ref": f"{group['gid']}~{ana['pid']}"}}})
+    assert drafts[-1]["lineItems"][0]["variantId"].endswith("/99")
+    house = casa.load(cid)
+    assert casa.list_view(house)["count"] == 0 and casa.usual_for(house) == [{"variant_id": "gid://shopify/ProductVariant/99", "qty": 1}]
+    casa.switch_shop(house, ana, "t")
+    house = casa.load(cid)
+    assert casa.list_view(house)["count"] == 2 and casa.usual_for(house) == []
+    assert any("cambió de tienda" in m["text"] for m in casa.timeline(cid))
+
+
+def test_short_links(monkeypatch):
+    import re
+    from app import casa, casa_pages, directory
+    from app.http import HttpError
+    fake = _FakeDb()
+    monkeypatch.setattr(directory, "db", fake)
+    lupita = "lupita-abc123.myshopify.com"
+    fake.put({"pk": f"SHOP#{lupita}", "sk": "META"})
+
+    # Sin nombre corto, el link usa el dominio de Shopify; con nombre corto, /t/<nombre>.
+    assert directory.resolve("Lupita-ABC123") == lupita
+    assert directory.claim_slug(lupita, " Lupita ") == "lupita"
+    assert directory.resolve("lupita") == lupita
+    for taken in ("lupita", "api", "x", "lupita-abc123", "con espacios"):
+        with pytest.raises(HttpError):
+            directory.claim_slug("otra.myshopify.com", taken)
+    assert directory.claim_slug(lupita, "abarrotes", "lupita") == "abarrotes"
+    assert directory.resolve("abarrotes") == lupita and directory.resolve("lupita") == "lupita.myshopify.com"
+
+    cid = casa.short_id()
+    assert len(cid) == 8 and set(cid) <= set(casa.ID_ALPHABET)
+
+    for page in (casa_pages.directory_page(), casa_pages.store_page(lupita, "Abarrotes <Lupita>")):
+        assert not re.search(r"__[A-Z_]+__", page) and "Archivo" in page
+    assert "Abarrotes &lt;Lupita&gt;" in page and "<Lupita>" not in page and '"lupita-abc123"' in page

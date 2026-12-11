@@ -63,7 +63,9 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 <form id="settings" onsubmit="return saveSettings(event)">
 <label>API key de pey</label><input name="pey_api_key" autocomplete="off" placeholder="Pega tu API key">
 <label>Secreto del webhook de pey</label><input name="pey_webhook_secret" autocomplete="off" placeholder="whsec_…">
-<label>Nombre de tu tienda (aparece en la etiqueta y la pantalla del repartidor)</label><input name="display_name" placeholder="Nombre de tu tienda">
+<label>Nombre de tu tienda (así la ven tus clientes)</label><input name="display_name" placeholder="Nombre de tu tienda">
+<label>Nombre corto para el link de tu tienda (…/t/<b>nombre</b>)</label><input name="slug" maxlength="24" pattern="[a-z0-9][a-z0-9-]{1,22}[a-z0-9]" placeholder="Ej. abarrotes-lupita" autocapitalize="none" spellcheck="false">
+<label>Descripción corta para el directorio de tiendas</label><input name="directory_description" maxlength="120" placeholder="Ej. Abarrotes, frutas y verduras con entrega el mismo día">
 <div class="row" style="margin-top:14px"><button type="submit">Guardar</button><button type="button" class="sec" onclick="testPey()">Probar conexión con pey</button></div>
 </form></div>
 </div></section>
@@ -220,39 +222,6 @@ h1{font-size:28px}h2{font-size:19px;margin-top:28px}small{color:#667}</style></h
 
 def privacy_page() -> str:
     return _PRIVACY_TEMPLATE.replace("__APP__", APP_NAME).replace("__DATE__", "11 de diciembre de 2026")
-
-
-_HOME_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>__APP__ · La lista del súper de tu casa, con IA y CoDi</title>
-<meta name="description" content="__APP__: la lista del súper compartida de tu casa. Díganle al asistente de IA qué falta, pidan en una tienda Shopify y cada quien paga su parte con CoDi.">
-<style>body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2533;background:#fbf7f2}
-.w{max-width:920px;margin:0 auto;padding:56px 24px}h1{font-size:46px;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}h1 em{font-style:normal;color:#e4007c}
-.lead{font-size:20px;color:#4a5268;margin:0 0 28px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.c{background:#fff;border-radius:16px;padding:22px;box-shadow:0 1px 3px #0001}.c h3{margin:0 0 6px;font-size:18px}
-.c p{margin:0;color:#4a5268;font-size:15px}.hero{background:#0b1736;color:#fff;border-radius:20px;padding:26px 28px;margin:0 0 28px}
-.hero h2{margin:0 0 10px;font-size:22px}.hero ol{margin:0;padding-left:22px;color:#d5dbef;font-size:18px}.hero b{color:#ffc72c}
-.cta{display:inline-block;background:#e4007c;color:#fff;font-weight:700;padding:14px 22px;border-radius:14px;text-decoration:none;margin:0 0 30px}
-footer{margin-top:48px;color:#778;font-size:14px}a{color:#2453d4}</style></head><body><div class="w">
-<h1>La lista del súper de tu casa, <em>platicando.</em></h1>
-<p class="lead">Con __APP__, quienes viven juntos comparten una sola lista del súper con un <b>asistente de inteligencia artificial</b>. Cualquiera escribe "se acabó la leche" y queda apuntado. Cuando quieren, piden en su tienda y a cada quien le llega <b>su cobro CoDi</b> a la app de su banco.</p>
-<a class="cta" href="/super/kitkatz-qqxbczsy">Probar con la tienda de demostración →</a>
-<div class="hero"><h2>🛒 Así funciona</h2><ol>
-<li>Crean su casa y comparten el link. Se abre desde el celular, sin descargar nada.</li>
-<li>Cualquiera le dice al asistente qué falta, por escrito o con <b>foto de la lista del refri</b>.</li>
-<li>El asistente encuentra los productos reales de la tienda y mantiene <b>una sola lista</b>.</li>
-<li>Al pedir eligen: uno paga todo, parejo o cada quien lo suyo. Llega <b>el cobro CoDi</b> al banco de cada quien.</li>
-<li>Cuando todos aprueban, la tienda recibe <b>un solo pedido, ya pagado</b>. La próxima vez: "lo de siempre".</li></ol></div>
-<div class="grid">
-<div class="c"><h3>🧾 Adiós al papelito del refri</h3><p>La lista vive en el celular de todos y se arma sola con lo que van diciendo.</p></div>
-<div class="c"><h3>💸 Nadie persigue a nadie</h3><p>Sin pasar CLABEs ni revisar capturas: el banco confirma cada pago CoDi al instante.</p></div>
-<div class="c"><h3>🏪 Para cualquier tienda Shopify</h3><p>El súper, la tiendita o la cremería reciben pedidos más grandes, ya pagados y sin comisiones de tarjeta.</p></div>
-</div>
-<footer>__APP__ · Proyecto para el Hackatón México 2026 · <a href="/privacy">Aviso de privacidad</a></footer>
-</div></body></html>"""
-
-
-def home_page(base_url: str = "") -> str:
-    return _HOME_TEMPLATE.replace("__APP__", APP_NAME).replace("__BASE__", _html.escape(base_url))
 
 
 _CHAT_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">

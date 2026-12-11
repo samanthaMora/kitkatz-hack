@@ -8,11 +8,13 @@ Cobrito es una app web donde quienes viven juntos comparten **una sola lista** c
 
 ## Cómo funciona
 
-1. **Creas tu casa** en la página de la tienda (`/super/<tienda>`) y compartes el link. Se abre desde el celular como una app, sin descargar nada.
+1. **Creas tu casa** en la página de la tienda (`/t/<tienda>`) y compartes el link. Se abre desde el celular como una app, sin descargar nada.
 2. **Cualquiera le dice al asistente qué falta**: *"se acabó la leche y el huevo"*, *"agrega lo del desayuno"*, *"mejor dos"*, o le manda **foto de la lista escrita a mano**. Claude entiende, encuentra los productos reales del catálogo de Shopify y mantiene la lista compartida. También se puede agregar a mano.
 3. **Al pedir, eligen cómo pagar**: una persona paga todo, parejo entre todos o cada quien lo suyo.
 4. **A cada quien le llega su cobro CoDi** a su app bancaria, con 6 minutos para aprobarlo. Todos ven en vivo quién ya pagó.
 5. **Cuando todos aprueban, el pedido sale solo**: Shopify recibe un pedido pagado, con quién pidió cada cosa. La próxima vez basta decir *"lo de siempre"*.
+
+**Varias tiendas:** cualquier tienda Shopify que instala Cobrito aparece en el directorio de la portada (`/`), con su propio link corto (`/t/<nombre>`). La casa elige en qué tienda pide y puede cambiar cuando quiera, desde la app o diciéndoselo al asistente. Cada tienda guarda su propia lista, recibe su propio pedido y cobra directo a su cuenta.
 
 **Por qué CoDi:** la tienda le cobra directo al banco de cada persona con solo su número de celular, y el pago se confirma en segundos. Nadie pone dinero por los demás, nadie pasa CLABEs y nadie revisa capturas de transferencias.
 
@@ -20,13 +22,15 @@ Cobrito es una app web donde quienes viven juntos comparten **una sola lista** c
 
 ## Pruébalo
 
-- Tienda de demostración: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/super/kitkatz-qqxbczsy
+- Portada y directorio de tiendas: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com
+- Tienda de demostración: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/t/kitkatz
 - Se necesita una app bancaria con CoDi. En la tienda de demostración todos los productos cuestan $0.01, así que se puede probar con pagos reales.
 - Para simular a varias personas, abre el link de la casa en otro celular o en una ventana privada y únete con otro nombre.
 
 ## Para la tienda
 
-- **Panel dentro de Shopify Admin**: el link de su página, los pedidos con su avance y los pagos recibidos.
+- **Registro automático**: al instalar la app y conectar su cuenta de pey, la tienda aparece en el directorio.
+- **Panel dentro de Shopify Admin**: el link de su página, su descripción para el directorio, los pedidos con su avance y los pagos recibidos.
 - **Botón para la tienda en línea** (extensión de tema) que lleva a "el súper de la casa".
 - Pedidos más grandes, ya pagados y sin comisiones de tarjeta.
 
@@ -96,7 +100,7 @@ Después, en el portal de pey registra el webhook `https://<api>/webhooks/pey/<t
 cd backend && TABLE_NAME=x AWS_DEFAULT_REGION=us-east-1 ../.venv/bin/python -m pytest -q tests
 ```
 
-Las pruebas cubren la lista compartida, el pago parejo y por persona, el bloqueo de la lista mientras se paga, el pedido automático al pagar todos, "lo de siempre", la cancelación y las herramientas del asistente.
+Las pruebas cubren la lista compartida, el pago parejo y por persona, una lista por tienda, el bloqueo de la lista mientras se paga, el pedido automático al pagar todos, "lo de siempre", la cancelación y las herramientas del asistente.
 
 ## Otros componentes del repositorio
 

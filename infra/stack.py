@@ -161,7 +161,10 @@ class CodiShopStack(Stack):
         route("/api/g/{gid}", [G], group_fn)
         route("/api/g/{gid}/{action}", [P], group_fn)
         # La lista del súper de la casa: página de la tienda y app de cada casa
+        route("/super", [G], casa_fn)
+        route("/api/super", [G], casa_fn)
         route("/super/{shop}", [G], casa_fn)
+        route("/t/{shop}", [G], casa_fn)  # link corto de la tienda
         route("/api/super/{shop}", [G, P], casa_fn)
         route("/c/{cid}", [G], casa_fn)
         route("/api/c/{cid}", [G], casa_fn)

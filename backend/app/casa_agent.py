@@ -45,6 +45,16 @@ TOOLS = [
         },
     },
     {
+        "name": "cambiar_de_tienda",
+        "description": ("Cambia la tienda activa de la casa a otra de las tiendas registradas. Cada tienda tiene su "
+                        "propia lista. Úsala solo cuando alguien lo pida o acepte tu sugerencia. Regresa el catálogo "
+                        "y la lista de la nueva tienda: desde ese momento usa solo esos ids."),
+        "strict": True,
+        "input_schema": {"type": "object",
+                         "properties": {"tienda": {"type": "string", "description": "id de la tienda, tal como aparece en el estado de la casa"}},
+                         "required": ["tienda"], "additionalProperties": False},
+    },
+    {
         "name": "agregar_lo_de_siempre",
         "description": "Agrega a la lista lo mismo del último pedido de la casa (\"lo de siempre\").",
         "strict": True,
@@ -76,6 +86,9 @@ en una frase y sugiere lo más parecido del catálogo si existe.
 - Si no dicen cantidad, es 1. "Un par" es 2, "media docena" de huevo es 1 paquete si el paquete es de 12.
 - Si mandan la foto de una lista escrita a mano, lee lo que puedas y agrega lo que exista en el catálogo; menciona lo \
 que no encontraste.
+- La casa puede pedir en varias tiendas, una a la vez: hay una tienda activa y cada tienda tiene su propia lista. Si \
+piden algo que esta tienda no vende pero otra tienda registrada sí podría tenerlo (por su nombre o descripción), dilo y \
+ofrece cambiar de tienda; cambia con cambiar_de_tienda solo si te lo piden o aceptan.
 - "Lo de siempre" o "lo mismo de la vez pasada": usa agregar_lo_de_siempre. Si no hay un pedido anterior, dilo.
 - Tú no cobras ni haces pedidos. Cuando quieran pedir o pagar, diles que toquen "Pedir y pagar" en la pestaña Lista: \
 ahí eligen si paga una persona, parejo entre todos o cada quien lo suyo, y a cada quien le llega su cobro CoDi a la app \
@@ -99,9 +112,12 @@ def _list_text(house: dict) -> str:
 
 def _context(house: dict) -> str:
     names = ", ".join(p["name"] for p in casa.people(house["cid"]))
-    usual = "sí" if house.get("usual") else "no (aún no han hecho un pedido)"
+    usual = "sí" if casa.usual_for(house) else "no (aún no han pedido en esta tienda)"
     paying = " Hay un pedido pagándose ahora mismo." if casa.current_round(house) else ""
-    return f"[Estado de la casa] Viven aquí: {names}. ¿Hay \"lo de siempre\"?: {usual}.{paying}\n{_list_text(house)}"
+    shops = "; ".join(f"{e['name']} (id {e['id']}{', ACTIVA' if e['shop'] == house['shop'] else ''}"
+                      f"{': ' + e['description'] if e['description'] else ''})" for e in casa.stores())
+    return (f"[Estado de la casa] Viven aquí: {names}. Tiendas registradas: {shops}. "
+            f"¿Hay \"lo de siempre\" en la tienda activa?: {usual}.{paying}\n{_list_text(house)}")
 
 
 def _history(cid: str) -> tuple[list[dict], list[dict]]:
@@ -152,6 +168,10 @@ def _run_tool(house: dict, person: dict, name: str, args: dict) -> str:
         for it in args.get("productos") or []:
             v = casa.remove_item(house, person, it.get("id"), int(it.get("cantidad") or 0))
             notes.append(f"quitado: {v['title']}" if v else f"id {it.get('id')} no estaba en la lista")
+    elif name == "cambiar_de_tienda":
+        store = casa.switch_shop(house, person, args.get("tienda"))
+        return (f"Tienda activa: {store['name']}. Catálogo (usa solo estos ids):\n{_catalog_text(house['shop'])}\n"
+                + _list_text(house))
     elif name == "agregar_lo_de_siempre":
         n = casa.add_usual(house, person)
         notes.append(f"se agregaron {n} productos del último pedido" if n else "no hay un pedido anterior")
