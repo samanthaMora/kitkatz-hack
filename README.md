@@ -17,7 +17,7 @@ En la oficina, la familia o con los vecinos, siempre hay alguien que junta el pe
 ## Pruébalo
 
 - Tienda de demostración: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/grupo/kitkatz-qqxbczsy
-- Se necesita una app bancaria con CoDi. Para probar, usa el producto **Prueba CoDi** ($0.01).
+- Se necesita una app bancaria con CoDi. En la tienda de demostración todos los productos cuestan $0.01, así que se puede probar con pagos reales.
 - Para simular a varias personas, abre el link del grupo en otro celular o en una ventana privada.
 
 ## Para la tienda
@@ -79,6 +79,7 @@ python3 -m venv .venv && .venv/bin/pip install -r infra/requirements.txt -r back
 scripts/build_layer.sh
 cd infra && cdk deploy
 .venv/bin/python scripts/set_secrets.py   # las llaves se capturan sin mostrarse y se guardan en Secrets Manager
+.venv/bin/python scripts/seed_super.py    # catálogo de súper de demostración, todo a $0.01
 cd cobrito && shopify app deploy
 ```
 

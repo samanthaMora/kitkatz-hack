@@ -82,7 +82,7 @@ document.getElementById('s-count').textContent=s.paid_count;
 document.getElementById('s-fees').textContent=fmt(s.fees_saved);
 document.getElementById('s-ch').innerHTML=Object.entries(s.by_channel).filter(([k,v])=>v||k==='grupo').map(([k,v])=>`${CH[k]}: <b>${v}</b>`).join('<br>');
 document.getElementById('gstore').innerHTML=`<div class="row" style="align-items:center"><span class="copy" style="flex:3" onclick="copy('${d.urls.group_store}')">${esc(d.urls.group_store)}</span><button style="flex:0 0 auto" onclick="window.open('${d.urls.group_store}','_blank')">Abrir mi página ↗</button></div>`;
-const gs=d.groups||[];document.getElementById('groups').innerHTML=!gs.length?'<div class="empty">Aún no hay pedidos en grupo. Abre tu página y crea uno de prueba con la <b>Prueba CoDi</b> de $0.01.</div>':
+const gs=d.groups||[];document.getElementById('groups').innerHTML=!gs.length?'<div class="empty">Aún no hay pedidos en grupo. Abre tu página y crea uno de prueba.</div>':
 `<table><tr><th>Grupo</th><th>Pagaron</th><th>Juntado</th><th>Estado</th><th></th></tr>${gs.map(g=>`<tr><td><b>${esc(g.title)}</b><div class="sub">Organiza ${esc(g.organizer)}</div></td><td>${esc(g.paid_count||0)}</td><td>${fmt(g.paid_total||0)}</td><td>${g.status==='CLOSED'?`<span class="pill ok">Pedido ${esc(g.order_name||'')}</span>`:'<span class="pill pend">Abierto</span>'}${g.late_payments?' <span class="pill no">Pago tardío: devolver</span>':''}</td><td><button class="sec" onclick="window.open('${u0}/g/${esc(g.gid)}','_blank')">Ver ↗</button></td></tr>`).join('')}</table>`;
 const p=d.payments;document.getElementById('payments').innerHTML=!p.length?'<div class="empty">Aún no hay cobros. ¡Haz tu primera venta con CoDi!</div>':
 `<table><tr><th>Pedido</th><th>Canal</th><th>Monto</th><th>Estado</th><th>Confirmación</th></tr>${p.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="sub">${esc((x.items||[]).join(', '))}</div></td><td><span class="pill ch">${CH[x.channel]||esc(x.channel)}</span></td><td>${fmt(x.amount)}</td><td>${x.status==='PAID'?'<span class="pill ok">Pagado</span>':'<span class="pill pend">Pendiente</span>'}</td><td>${x.seconds_to_pay!=null?esc(x.seconds_to_pay)+' s':'—'}</td></tr>`).join('')}</table>`;
@@ -170,36 +170,53 @@ _PRIVACY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8
 <style>body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1f2533}
 h1{font-size:28px}h2{font-size:19px;margin-top:28px}small{color:#667}</style></head><body>
 <h1>Aviso de privacidad de __APP__</h1>
-<p>__APP__ es una herramienta que permite a tiendas en línea recibir pedidos en grupo, en los que cada persona paga su parte con CoDi (Banco de México), además de cobrar con CoDi desde su checkout y mediante asistentes de inteligencia artificial. Este aviso explica qué datos tratamos cuando alguien compra en una tienda que usa __APP__.</p>
+<p>__APP__ permite a tiendas en línea que usan Shopify recibir <b>pedidos en grupo</b>: varias personas arman un solo pedido y cada una paga su parte con CoDi (Banco de México) desde la app de su banco. Este aviso explica qué datos tratamos cuando alguien crea un pedido en grupo, se une a uno o compra en una tienda que usa __APP__.</p>
+
 <h2>Qué datos tratamos</h2>
 <ul>
-<li><b>Mensajes</b> que la persona envía a la tienda por el chat web o por WhatsApp; en WhatsApp, también su número y nombre de perfil. En el chat web la conversación se identifica con un código aleatorio guardado en su navegador.</li>
-<li><b>Datos del pedido</b> que la persona comparte para comprar: productos, nombre, forma de entrega y dirección de envío.</li>
-<li><b>Pedidos en grupo:</b> el nombre que cada persona escribe y lo que eligió son visibles para quienes tienen el link del grupo. La dirección de entrega solo la ve quien organiza y la tienda.</li>
-<li><b>Número de celular</b> al que se envía la solicitud de cobro CoDi. En pedidos en grupo y pagos al recibir, el celular completo se guarda solo hasta que la persona paga; después conservamos únicamente sus últimos 4 dígitos.</li>
-<li><b>Estado del pago</b> (pendiente o pagado) y su monto.</li>
+<li><b>De quien organiza un pedido en grupo:</b> su nombre, el nombre del pedido y la dirección de entrega (calle y número, colonia, ciudad, estado y código postal).</li>
+<li><b>De cada persona que se une:</b> el nombre que escribe, los productos que elige, el monto de su parte y el número de celular al que se envía su cobro CoDi.</li>
+<li><b>Estado de cada pago</b> (pendiente o pagado), su monto y la hora en que se confirmó.</li>
+<li><b>Llaves de acceso</b> que se guardan en el navegador de cada persona para reconocerla en su pedido. En nuestros servidores solo guardamos una huella cifrada (hash) de esas llaves.</li>
 </ul>
-<p>__APP__ <b>no recibe ni guarda</b> datos de tarjetas, contraseñas ni claves bancarias. El cliente aprueba cada pago en la app de su propio banco.</p>
+<p>__APP__ <b>no recibe ni guarda</b> datos de tarjetas, contraseñas, CLABEs ni claves bancarias. Cada persona aprueba su pago en la app de su propio banco.</p>
+
+<h2>Quién ve qué</h2>
+<ul>
+<li><b>Las personas del grupo</b> (quien tenga el link) ven el nombre de cada participante, lo que eligió, su monto y si ya pagó.</li>
+<li><b>Solo quien organiza y la tienda</b> ven la dirección de entrega completa.</li>
+<li><b>Nadie del grupo</b> ve el celular de otra persona. Cada quien ve solo los últimos 4 dígitos del suyo.</li>
+</ul>
+
 <h2>Para qué los usamos</h2>
-<p>Únicamente para atender la conversación, crear el pedido en la tienda, enviar la solicitud de cobro CoDi y confirmar el pago. No vendemos datos ni los usamos para publicidad.</p>
+<p>Únicamente para armar el pedido en grupo, enviar a cada persona la solicitud de cobro CoDi de su parte, confirmar los pagos y entregar a la tienda un solo pedido pagado con lo de cada quien. No vendemos datos ni los usamos para publicidad.</p>
+
 <h2>Con quién se comparten</h2>
 <ul>
-<li><b>La tienda</b> donde se hace la compra (vía Shopify), para surtir el pedido.</li>
-<li><b>pey</b>, proveedor de cobros CoDi, para generar y confirmar el cobro.</li>
-<li><b>Meta / WhatsApp</b> (o Twilio), para enviar y recibir los mensajes.</li>
-<li><b>Anthropic</b> (Claude), que procesa el texto de la conversación para generar las respuestas del asistente.</li>
+<li><b>La tienda</b> donde se hace el pedido (vía Shopify): recibe el pedido con los productos, el nombre de cada participante, el desglose de lo que pagó cada quien y la dirección de entrega.</li>
+<li><b>pey</b>, proveedor de cobros CoDi: recibe el celular y el monto para generar y confirmar cada cobro.</li>
 <li><b>Amazon Web Services</b>, donde se aloja el servicio.</li>
 </ul>
+
 <h2>Cuánto tiempo los conservamos</h2>
-<p>El historial de conversación (chat web y WhatsApp) se borra automáticamente 7 días después del último mensaje. Los pedidos creados por asistentes de IA se borran a los 3 días si no se pagan. Los pedidos en grupo se borran 60 días después de crearse. Los registros de pago se conservan mientras la tienda use __APP__. Cuando una tienda desinstala la app, dejamos de acceder a sus datos.</p>
+<ul>
+<li>El <b>celular completo</b> se guarda solo hasta que la persona paga; después conservamos únicamente sus últimos 4 dígitos.</li>
+<li>Los <b>pedidos en grupo</b> y los datos de sus participantes se borran automáticamente 60 días después de crearse.</li>
+<li>El pedido que recibe la tienda queda en su cuenta de Shopify según sus propias políticas.</li>
+<li>Cuando una tienda desinstala la app, dejamos de acceder a sus datos.</li>
+</ul>
+
+<h2>Otras funciones de __APP__</h2>
+<p>Algunas tiendas también usan __APP__ para cobrar con CoDi al terminar la compra en su checkout, al entregar el paquete (pago al recibir) o mediante un asistente de inteligencia artificial por chat web o WhatsApp. En esos casos tratamos además: el celular al que se envía el cobro (el de pago al recibir se guarda solo hasta que se paga) y los mensajes de la conversación, que procesa <b>Anthropic</b> (Claude) para generar las respuestas y que se envían por <b>Meta / WhatsApp</b> o Twilio. El historial de conversación se borra 7 días después del último mensaje.</p>
+
 <h2>Tus derechos</h2>
-<p>Puedes pedir acceso, corrección o eliminación de tus datos a la tienda donde compraste, por sus canales de contacto. La tienda nos hará llegar la solicitud y la atenderemos.</p>
+<p>Puedes pedir acceso, corrección o eliminación de tus datos a la tienda donde hiciste el pedido, por sus canales de contacto. La tienda nos hará llegar la solicitud y la atenderemos.</p>
 <p><small>Última actualización: __DATE__</small></p>
 </body></html>"""
 
 
 def privacy_page() -> str:
-    return _PRIVACY_TEMPLATE.replace("__APP__", APP_NAME).replace("__DATE__", "9 de diciembre de 2026")
+    return _PRIVACY_TEMPLATE.replace("__APP__", APP_NAME).replace("__DATE__", "11 de diciembre de 2026")
 
 
 _HOME_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
