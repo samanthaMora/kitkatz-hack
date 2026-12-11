@@ -5,6 +5,7 @@ El webhook de pey confirma el cobro y aquí se marca el pedido como pagado en Sh
 """
 import logging
 import re
+import secrets as pysecrets
 import time
 from decimal import Decimal
 
@@ -77,6 +78,12 @@ def is_codi_gateway(gateway_names: list[str]) -> bool:
     return any("codi" in (g or "").lower() for g in gateway_names or [])
 
 
+def is_cod_gateway(gateway_names: list[str]) -> bool:
+    """"Paga al recibir con CoDi": el cobro se hace en la puerta, al entregar el paquete."""
+    return any("codi" in (g or "").lower() and any(w in (g or "").lower() for w in ("recibir", "entrega"))
+               for g in gateway_names or [])
+
+
 def public_view(record: dict | None) -> dict | None:
     """Lo que puede ver el comprador (extensión de checkout, MCP)."""
     if not record:
@@ -89,6 +96,9 @@ def public_view(record: dict | None) -> dict | None:
         "currency": record.get("currency", "MXN"),
         "qr_string": record.get("qr_string"),
         "push_sent_to": record.get("phone_masked"),
+        "mode": record.get("mode", "now"),
+        "cod_phone": mask_phone(record.get("cod_phone", "")),
+        "delivered": bool(record.get("delivered_at")),
         "paid_at": record.get("paid_at"),
         "created_at": record.get("created_at"),
     }
@@ -110,6 +120,7 @@ def ensure_order_payment(shop: str, gid: str) -> dict | None:
         raise OrderNotReady(gid)
     if not is_codi_gateway(order.get("paymentGatewayNames")):
         return None
+    cod = is_cod_gateway(order.get("paymentGatewayNames"))
 
     money = order["totalOutstandingSet"]["shopMoney"]
     amount = Decimal(money["amount"])
@@ -126,11 +137,16 @@ def ensure_order_payment(shop: str, gid: str) -> dict | None:
         "order_gid": order["id"],
         "amount": str(amount if not already_paid else Decimal(order["totalPriceSet"]["shopMoney"]["amount"])),
         "currency": money["currencyCode"],
-        "channel": "checkout",
+        "channel": "puerta" if cod else "checkout",
         "status": PAID if already_paid else PENDING,
         "created_at": now,
+        "items": [f"{li['quantity']} × {li['title']}" for li in (order.get("lineItems") or {}).get("nodes", [])][:10],
     }
-    if not already_paid:
+    if cod:
+        # Sin QR en el checkout: se cobra al entregar. La etiqueta del paquete lleva este token.
+        record["mode"] = "cod"
+        record["delivery_token"] = "ent_" + pysecrets.token_urlsafe(16)
+    if not already_paid and not cod:
         qr = pey.create_qr(
             api_key,
             float(amount),
@@ -144,7 +160,53 @@ def ensure_order_payment(shop: str, gid: str) -> dict | None:
     if not db.put(record, condition="attribute_not_exists(pk)"):
         # Otra invocación lo creó al mismo tiempo: usamos el suyo.
         return get_payment(shop, KIND_ORDER, gid)
+    if cod:
+        db.put({"pk": f"DELIVERY#{record['delivery_token']}", "sk": "META", "shop": shop, "order_gid": order["id"]})
     return record
+
+
+# --- Pago al recibir -----------------------------------------------------------
+
+DOOR_QR_TTL = 10 * 60
+
+
+def delivery(token: str) -> tuple[str, dict]:
+    """Token de la etiqueta -> (tienda, cobro). ValueError si no existe."""
+    ref = db.get(f"DELIVERY#{token}", "META") if str(token).startswith("ent_") else None
+    record = get_payment(ref["shop"], KIND_ORDER, ref["order_gid"]) if ref else None
+    if not record:
+        raise ValueError("Etiqueta no encontrada")
+    return ref["shop"], record
+
+
+def door_qr(shop: str, record: dict) -> dict:
+    """QR CoDi de corta vigencia para mostrar en el celular del repartidor."""
+    if record.get("status") == PAID:
+        return record
+    now = int(time.time())
+    if record.get("qr_string") and now - int(record.get("qr_created_at") or 0) < DOOR_QR_TTL - 60:
+        return record
+    api_key, _ = pey_credentials(shop)
+    qr = pey.create_qr(
+        api_key, float(Decimal(record["amount"])),
+        concept=f"Pedido {record['name']}",
+        num_ref=pey.num_ref_from(record["name"]),
+        metadata={"shop": shop, "kind": KIND_ORDER, "ref": shopify.numeric_id(record["ref_gid"]), "channel": "puerta"},
+        expiration=DOOR_QR_TTL,
+    )
+    qr_ids = list(record.get("qr_ids") or []) + [qr["id"]]
+    values = {"qr_id": qr["id"], "qr_ids": qr_ids, "qr_string": qr["qrString"], "qr_created_at": now}
+    db.update(record["pk"], record["sk"], values)
+    record.update(values)
+    return record
+
+
+def door_started(record: dict) -> None:
+    """Marca cuándo empezó el cobro en la puerta (para medir cuánto tardó el cliente en pagar)."""
+    if not record.get("door_started_at"):
+        now = int(time.time())
+        db.update(record["pk"], record["sk"], {"door_started_at": now})
+        record["door_started_at"] = now
 
 
 def send_push(shop: str, kind: str, ident: str, phone: str) -> dict:
@@ -228,8 +290,9 @@ def reconcile(shop: str, record: dict | None) -> dict | None:
     api_key, _ = pey_credentials(shop)
     paid = []
     try:
-        if record.get("qr_id"):
-            paid += [t for t in pey.list_qr_payments(api_key, record["qr_id"]) if t.get("status") == "PAID"]
+        for qr_id in dict.fromkeys([*(record.get("qr_ids") or []), record.get("qr_id")]):
+            if qr_id:
+                paid += [t for t in pey.list_qr_payments(api_key, qr_id) if t.get("status") == "PAID"]
         for tx_id in record.get("push_tx_ids") or []:
             if tx_id:
                 tx = pey.get_transaction(api_key, tx_id)
@@ -293,7 +356,8 @@ def handle_payment_received(shop: str, payload: dict) -> dict | None:
             "order_name": order_name,
             "order_gid": order_id,
             "pey_transaction_id": payload.get("transactionId", ""),
-            "seconds_to_pay": now - int(record.get("created_at", now)),
+            "seconds_to_pay": now - int(record.get("door_started_at") or record.get("created_at", now)),
+            "cod_phone": "",  # ya no hace falta guardar el celular completo
         },
         condition="#k0 <> :paid",
         condition_values={":paid": PAID},
@@ -325,6 +389,11 @@ def recent_payments(shop: str, limit: int = 50) -> list[dict]:
             "created_at": r.get("created_at"),
             "paid_at": r.get("paid_at"),
             "seconds_to_pay": r.get("seconds_to_pay"),
+            "mode": r.get("mode", "now"),
+            "delivery_token": r.get("delivery_token"),
+            "delivered_at": r.get("delivered_at"),
+            "refused_at": r.get("refused_at"),
+            "cod_phone_set": bool(r.get("cod_phone")),
         })
     return out
 
@@ -339,6 +408,8 @@ def stats(shop: str) -> dict:
             "checkout": s.get("channel_checkout", 0),
             "whatsapp": s.get("channel_whatsapp", 0),
             "mcp": s.get("channel_mcp", 0),
+            "puerta": s.get("channel_puerta", 0),
             "web": s.get("channel_web", 0),
+            "grupo": s.get("channel_grupo", 0),
         },
     }

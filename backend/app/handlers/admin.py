@@ -8,15 +8,20 @@ GET  /live/{shop}?t=TOKEN      -> pantalla en vivo (para proyectar en la demo)
 GET  /api/live/{shop}?t=TOKEN  -> datos de la pantalla en vivo
 """
 import hmac
+import logging
 import secrets as pysecrets
+import time
 from decimal import Decimal, InvalidOperation
 
-from .. import config, db, http, payments, pey, shopify, web, whatsapp
+from .. import config, db, groups, http, payments, pey, shopify, web, whatsapp
 from ..http import HttpError
+
+log = logging.getLogger()
 
 EDITABLE = {
     "pey_api_key", "pey_webhook_secret", "display_name", "shipping_flat", "free_shipping_over",
     "pickup_address", "agent_instructions", "whatsapp_number", "whatsapp_join_code", "ask_address",
+    "directory", "directory_description",
 }
 SECRET_FIELDS = {"pey_api_key", "pey_webhook_secret"}
 MONEY_FIELDS = {"shipping_flat", "free_shipping_over"}
@@ -38,14 +43,35 @@ def _authed_shop(event) -> tuple[str, dict]:
     return shop, settings
 
 
+SYNC_EVERY = 20
+
+
+def _sync_cod_orders(shop: str) -> None:
+    """Encuentra pedidos de "Paga al recibir con CoDi" (por si el webhook o la página de gracias no corrió)."""
+    now = int(time.time())
+    last = db.get(f"SYNCCOD#{shop}", "META") or {}
+    if now - int(last.get("at") or 0) < SYNC_EVERY:
+        return
+    db.put({"pk": f"SYNCCOD#{shop}", "sk": "META", "at": now, "ttl": now + 86400})
+    try:
+        for order in shopify.recent_pending_orders(shop):
+            if payments.is_cod_gateway(order.get("paymentGatewayNames")) and \
+                    not payments.get_payment(shop, payments.KIND_ORDER, order["id"]):
+                payments.ensure_order_payment(shop, order["id"])
+    except Exception:  # noqa: BLE001 - el panel sigue funcionando aunque falle la sincronización
+        log.exception("No se pudieron sincronizar los pedidos de pago al recibir de %s", shop)
+
+
 def _overview(shop: str, settings: dict) -> dict:
     base = config.public_base_url()
+    _sync_cod_orders(shop)
     has_shop_key = bool(settings.get("pey_api_key"))
     api_key, webhook_secret = payments.pey_credentials(shop)
     return {
         "shop": shop,
         "stats": payments.stats(shop),
         "payments": payments.recent_payments(shop, 30),
+        "groups": groups.recent(shop),
         "settings": {
             **{k: settings.get(k, "") for k in EDITABLE - SECRET_FIELDS},
             "pey_api_key": _mask(settings.get("pey_api_key", "")),
@@ -59,10 +85,13 @@ def _overview(shop: str, settings: dict) -> dict:
             "whatsapp_provider": whatsapp.provider(),
         },
         "urls": {
+            "base": base,
+            "group_store": f"{base}/grupo/{shop.removesuffix('.myshopify.com')}",
             "pey_webhook": payments.pey_webhook_url(shop),
             "whatsapp_webhook": f"{base}/webhooks/whatsapp",
             "twilio_webhook": f"{base}/webhooks/twilio",
             "mcp": f"{base}/mcp/{shop}",
+            "directory_mcp": f"{base}/mcp",
             "chat": f"{base}/chat/{shop.removesuffix('.myshopify.com')}",
             "live": f"{base}/live/{shop}?t={settings.get('live_token', '')}",
         },
@@ -104,9 +133,6 @@ def _live_data(shop: str) -> dict:
         recent.append({k: p.get(k) for k in ("name", "channel", "status", "amount", "items", "paid_at", "created_at", "seconds_to_pay")})
     return {
         "shop_name": settings.get("display_name") or shop.split(".")[0].replace("-", " ").title(),
-        "whatsapp_number": settings.get("whatsapp_number", ""),
-        "whatsapp_join_code": settings.get("whatsapp_join_code", ""),
-        "chat_url": f"{config.public_base_url()}/chat/{shop.removesuffix('.myshopify.com')}",
         "stats": payments.stats(shop),
         "payments": recent,
     }
@@ -129,7 +155,7 @@ def handler(event, context):
         )
 
     if path == "/":
-        return http.html(web.home_page())
+        return http.html(web.home_page(config.public_base_url()))
 
     if path == "/privacy":
         return http.html(web.privacy_page())

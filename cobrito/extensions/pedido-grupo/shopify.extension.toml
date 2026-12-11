@@ -1,0 +1,4 @@
+# Botón "Pedir en grupo" para la tienda en línea: lleva a la página de pedidos en grupo con CoDi.
+name = "pedido-grupo"
+type = "theme"
+uid = "0f61daf4-6e49-6702-0749-ed638e6b523e48e04302"

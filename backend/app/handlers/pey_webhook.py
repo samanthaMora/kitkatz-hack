@@ -1,7 +1,7 @@
 """Webhook de pey: un pago CoDi fue recibido -> se marca el pedido como pagado en Shopify."""
 import logging
 
-from .. import db, http, notify, payments, pey, shopify
+from .. import db, groups, http, notify, payments, pey, shopify
 
 log = logging.getLogger()
 
@@ -32,7 +32,11 @@ def handler(event, context):
             log.info("Evento de pey ignorado: %s", payload.get("type"))
             return http.respond(200, {"ok": True, "ignored": True})
 
-        record = payments.handle_payment_received(shop, payload)
+        target = _target_shop(shop, payload)
+        if payments.our_metadata(payload).get("kind") == groups.KIND_GROUP:
+            groups.handle_payment(target, payload)
+            return http.respond(200, {"ok": True})
+        record = payments.handle_payment_received(target, payload)
     except Exception:  # noqa: BLE001 - se libera la llave para que pey reintente
         log.exception("Error procesando webhook de pey %s", webhook_id)
         db.release_claim("pey", webhook_id)
@@ -41,3 +45,21 @@ def handler(event, context):
     # El pago ya quedó registrado: avisar al cliente es "best effort" y nunca provoca reintentos.
     notify.payment_received(record)
     return http.respond(200, {"ok": True})
+
+
+def _target_shop(path_shop: str, payload: dict) -> str:
+    """Tiendas que comparten la misma cuenta pey reciben sus webhooks en una sola URL.
+
+    Si la metadata del cobro es de otra tienda que usa la MISMA llave de pey (la firma ya se verificó con
+    esa cuenta), el pago se procesa para esa tienda.
+    """
+    meta_shop = str(payments.our_metadata(payload).get("shop") or "")
+    if not meta_shop or meta_shop == path_shop:
+        return path_shop
+    try:
+        meta_shop = shopify.valid_shop(meta_shop)
+    except http.HttpError:
+        return path_shop
+    if shopify.get_shop(meta_shop) and payments.pey_credentials(meta_shop)[0] == payments.pey_credentials(path_shop)[0]:
+        return meta_shop
+    return path_shop

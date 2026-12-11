@@ -42,8 +42,8 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;display:none}
 </style></head>
 <body><main>
-<header><div><h1>__APP__ · Cobros CoDi con IA</h1><div class="sub">Checkout, WhatsApp y asistentes de IA: cobros instantáneos, sin comisiones.</div></div>
-<button class="sec" onclick="openLive()">Abrir pantalla en vivo ↗</button></header>
+<header><div><h1>__APP__ · Pedido en grupo con CoDi</h1><div class="sub">Tus clientes piden juntos y cada quien paga su parte con CoDi. Tú recibes un solo pedido, ya pagado.</div></div>
+</header>
 
 <section class="grid g4" id="stats">
 <div class="card stat hl"><div class="l">Cobrado con CoDi</div><div class="v" id="s-total">—</div></div>
@@ -53,6 +53,8 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 </section>
 <div class="sub" style="margin:6px 2px 18px">*Contra una comisión típica de tarjeta en México (3.6% + $3 + IVA).</div>
 
+<div class="card" style="margin-bottom:16px"><h2>🛍️ Tu página de pedidos en grupo</h2><div class="sub" style="margin:-6px 0 10px">Compártela en tus redes o ponla en tu tienda. Ahí tus clientes crean un pedido en grupo y comparten el link.</div><div id="gstore"></div><div id="groups" style="margin-top:12px"><div class="empty">Cargando…</div></div></div>
+
 <section class="grid g2">
 <div class="card"><h2>Pagos recientes</h2><div id="payments"><div class="empty">Cargando…</div></div></div>
 <div class="grid">
@@ -61,14 +63,7 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 <form id="settings" onsubmit="return saveSettings(event)">
 <label>API key de pey</label><input name="pey_api_key" autocomplete="off" placeholder="Pega tu API key">
 <label>Secreto del webhook de pey</label><input name="pey_webhook_secret" autocomplete="off" placeholder="whsec_…">
-<label>Nombre que usa el agente</label><input name="display_name" placeholder="Nombre de tu tienda">
-<div class="row"><div><label>Envío (MXN)</label><input name="shipping_flat" placeholder="99.00"></div>
-<div><label>Envío gratis desde</label><input name="free_shipping_over" placeholder="0 = nunca"></div></div>
-<label>Entrega</label><select name="ask_address"><option value="">La tienda coordina la entrega después del pago (no pedir dirección)</option><option value="si">Pedir envío o recolección y dirección al cliente</option></select>
-<label>Dirección para recoger (opcional)</label><input name="pickup_address">
-<label>WhatsApp de la tienda (para el QR de la pantalla en vivo)</label><input name="whatsapp_number" placeholder="52155… (sandbox de Twilio: 14155238886)">
-<label>Código del sandbox de Twilio (opcional, p. ej. join palabra-clave)</label><input name="whatsapp_join_code" placeholder="join …">
-<label>Instrucciones extra para el agente</label><textarea name="agent_instructions" placeholder="Ej. Somos artesanos de Puebla; tiempo de entrega 3-5 días."></textarea>
+<label>Nombre de tu tienda (aparece en la etiqueta y la pantalla del repartidor)</label><input name="display_name" placeholder="Nombre de tu tienda">
 <div class="row" style="margin-top:14px"><button type="submit">Guardar</button><button type="button" class="sec" onclick="testPey()">Probar conexión con pey</button></div>
 </form></div>
 </div></section>
@@ -76,26 +71,26 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 <script>
 const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n||0));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CH={checkout:'Checkout',whatsapp:'WhatsApp',web:'Chat web',mcp:'Asistente IA'};
+const CH={grupo:'Pedido en grupo',checkout:'Checkout',puerta:'En la puerta',whatsapp:'WhatsApp',web:'Chat web',mcp:'Asistente IA'};
 let data=null;
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
 async function api(path,opts={}){const token=await shopify.idToken();const r=await fetch(path,{...opts,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Error');return j}
 function copy(t){navigator.clipboard.writeText(t);toast('Copiado ✓')}
-function render(d){data=d;const s=d.stats;
+function render(d){data=d;const s=d.stats;const u0=d.urls.base;
 document.getElementById('s-total').textContent=fmt(s.paid_total);
 document.getElementById('s-count').textContent=s.paid_count;
 document.getElementById('s-fees').textContent=fmt(s.fees_saved);
-document.getElementById('s-ch').innerHTML=Object.entries(s.by_channel).map(([k,v])=>`${CH[k]}: <b>${v}</b>`).join('<br>');
+document.getElementById('s-ch').innerHTML=Object.entries(s.by_channel).filter(([k,v])=>v||k==='grupo').map(([k,v])=>`${CH[k]}: <b>${v}</b>`).join('<br>');
+document.getElementById('gstore').innerHTML=`<div class="row" style="align-items:center"><span class="copy" style="flex:3" onclick="copy('${d.urls.group_store}')">${esc(d.urls.group_store)}</span><button style="flex:0 0 auto" onclick="window.open('${d.urls.group_store}','_blank')">Abrir mi página ↗</button></div>`;
+const gs=d.groups||[];document.getElementById('groups').innerHTML=!gs.length?'<div class="empty">Aún no hay pedidos en grupo. Abre tu página y crea uno de prueba con la <b>Prueba CoDi</b> de $0.01.</div>':
+`<table><tr><th>Grupo</th><th>Pagaron</th><th>Juntado</th><th>Estado</th><th></th></tr>${gs.map(g=>`<tr><td><b>${esc(g.title)}</b><div class="sub">Organiza ${esc(g.organizer)}</div></td><td>${esc(g.paid_count||0)}</td><td>${fmt(g.paid_total||0)}</td><td>${g.status==='CLOSED'?`<span class="pill ok">Pedido ${esc(g.order_name||'')}</span>`:'<span class="pill pend">Abierto</span>'}${g.late_payments?' <span class="pill no">Pago tardío: devolver</span>':''}</td><td><button class="sec" onclick="window.open('${u0}/g/${esc(g.gid)}','_blank')">Ver ↗</button></td></tr>`).join('')}</table>`;
 const p=d.payments;document.getElementById('payments').innerHTML=!p.length?'<div class="empty">Aún no hay cobros. ¡Haz tu primera venta con CoDi!</div>':
 `<table><tr><th>Pedido</th><th>Canal</th><th>Monto</th><th>Estado</th><th>Confirmación</th></tr>${p.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="sub">${esc((x.items||[]).join(', '))}</div></td><td><span class="pill ch">${CH[x.channel]||esc(x.channel)}</span></td><td>${fmt(x.amount)}</td><td>${x.status==='PAID'?'<span class="pill ok">Pagado</span>':'<span class="pill pend">Pendiente</span>'}</td><td>${x.seconds_to_pay!=null?esc(x.seconds_to_pay)+' s':'—'}</td></tr>`).join('')}</table>`;
 const u=d.urls,st=d.setup;const step=(done,title,body)=>`<div class="step"><div class="dot ${done?'done':''}">${done?'✓':''}</div><div><b>${title}</b><div class="sub">${body}</div></div></div>`;
 document.getElementById('setup').innerHTML=
 step(st.pey_api_key,'API key de pey',st.pey_api_key?`Conectada (${st.pey_key_source}).`:'Pégala en Ajustes. Se crea en portal.pey.mx → Developer.')+
 step(st.pey_webhook_secret,'Webhook de pey',`En portal.pey.mx → Developer → ⚙️ de tu API key, registra:<br><span class="copy" onclick="copy('${u.pey_webhook}')">${esc(u.pey_webhook)}</span>`)+
-step(false,'Método de pago en el checkout','En Shopify → Configuración → Pagos → Métodos de pago manuales, crea uno llamado <b>Paga con CoDi</b>.')+
-step(st.whatsapp,'Vendedor por WhatsApp',st.whatsapp?(st.whatsapp_provider==='twilio'?`Activo vía Twilio. Webhook: <span class="copy" onclick="copy('${u.twilio_webhook}')">${esc(u.twilio_webhook)}</span>`:'Activo en tu número de WhatsApp Business.'):`Webhook de Twilio: <span class="copy" onclick="copy('${u.twilio_webhook}')">${esc(u.twilio_webhook)}</span> · o de Meta: <span class="copy" onclick="copy('${u.whatsapp_webhook}')">${esc(u.whatsapp_webhook)}</span>`)+
-step(true,'Chat web con la vendedora IA',`Comparte este enlace (o el QR de la pantalla en vivo):<br><span class="copy" onclick="copy('${u.chat}')">${esc(u.chat)}</span>`)+
-step(true,'Asistentes de IA (MCP)',`Cualquier asistente puede comprar aquí:<br><span class="copy" onclick="copy('${u.mcp}')">${esc(u.mcp)}</span>`);
+step((d.groups||[]).length>0,'Tu primer pedido en grupo',`Abre <span class="copy" onclick="copy('${u.group_store}')">${esc(u.group_store)}</span>, crea un grupo y comparte el link. Cada quien paga su parte con CoDi y al cerrar recibes un solo pedido pagado en Shopify.`);
 const f=document.getElementById('settings');if(!f.dataset.loaded){for(const[k,v]of Object.entries(d.settings)){if(f.elements[k])f.elements[k].value=v||''}f.dataset.loaded='1'}}
 async function load(){try{render(await api('/api/admin/overview'))}catch(e){toast(e.message)}}
 async function saveSettings(ev){ev.preventDefault();const body=Object.fromEntries(new FormData(ev.target).entries());try{const d=await api('/api/admin/settings',{method:'POST',body:JSON.stringify(body)});ev.target.dataset.loaded='';render(d);toast('Ajustes guardados ✓')}catch(e){toast(e.message)}return false}
@@ -131,26 +126,26 @@ h1{font-size:34px;margin:0}.tag{color:var(--amarillo);font-weight:700;letter-spa
 .banner div{font-size:44px;font-weight:800}.banner small{display:block;font-size:22px;font-weight:500;margin-top:10px}
 </style></head><body>
 <div class="wrap"><div>
-<div class="tag">● En vivo · Pagos CoDi</div><h1 id="shop">—</h1>
-<div class="big"><div class="k r"><div class="l">Cobrado con CoDi</div><div class="v" id="tot">$0</div></div>
-<div class="k"><div class="l">Pagos</div><div class="v" id="cnt">0</div></div>
+<div class="tag">● En vivo · Paga al recibir con CoDi</div><h1 id="shop">—</h1>
+<div class="big"><div class="k r"><div class="l">Cobrado sin efectivo</div><div class="v" id="tot">$0</div></div>
+<div class="k"><div class="l">Pagos CoDi</div><div class="v" id="cnt">0</div></div>
 <div class="k"><div class="l">Comisiones ahorradas</div><div class="v" id="fee">$0</div></div></div>
 <div class="feed" id="feed"></div></div>
-<div class="side"><div class="qr"><div id="q"></div><h2>Cómprale a la IA 🤖</h2><p>Escanea, platica con la vendedora y paga con CoDi</p></div>
-<div class="how">1. Escaneas el QR y le escribes a la <b>vendedora IA</b><br>2. La IA te recomienda y arma tu pedido<br>3. Te llega un <b>cobro CoDi</b> a tu app bancaria<br>4. Lo apruebas con tu huella → <b>listo en segundos</b><br><span style="color:#b7c0dc;font-size:13px">La IA nunca toca tu dinero. Sin tarjetas, sin comisiones.</span></div></div></div>
+<div class="side"><div class="qr" id="qrcard" style="display:none"><div id="q"></div><h2>Escanea y cobra</h2><p>Pantalla del repartidor</p></div>
+<div class="how" style="font-size:18px">🚚 <b>Paga al recibir con CoDi</b><br><br>1. Compras en línea y eliges <b>pagar al recibir</b><br>2. Llega el repartidor y <b>escanea tu paquete</b><br>3. Te llega el <b>cobro CoDi</b> a tu app bancaria<br>4. Lo apruebas con tu huella → <b>✅ Pagado</b> en su pantalla<br>5. Te entrega el paquete y la tienda lo ve <b>pagado y entregado</b><br><br><span style="color:#b7c0dc;font-size:14px">Sin efectivo en la calle. Sin comprobantes falsos. Sin terminal ni comisiones.</span></div></div></div>
 <div class="banner" id="banner"><div>💸 ¡Pago recibido!<small id="bmsg"></small></div></div>
 <script>
 const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(n||0));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const joinText=c=>{c=(c||'').trim();return !c?'Hola 👋 quiero comprar':(/^join /i.test(c)?c:'join '+c)};
-const IC={checkout:'🛒',whatsapp:'💬',web:'💬',mcp:'🤖'},CH={checkout:'Tienda en línea',whatsapp:'WhatsApp + IA',web:'Chat con IA',mcp:'Asistente de IA'};
+const IC={checkout:'🛒',puerta:'🚚',whatsapp:'💬',web:'💬',mcp:'🤖'},CH={checkout:'Pago en línea',puerta:'Cobrado en la puerta',whatsapp:'WhatsApp + IA',web:'Chat con IA',mcp:'Asistente de IA'};
 const parts=location.pathname.split('/');const shop=parts[parts.length-1];const t=new URLSearchParams(location.search).get('t');
 let seen=null,qrDone=false;
 function anim(el,to,money){const from=Number(el.dataset.v||0);el.dataset.v=to;const st=performance.now();const f=x=>{const p=Math.min(1,(x-st)/900);const v=from+(to-from)*(1-Math.pow(1-p,3));el.textContent=money?fmt(v):Math.round(v);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 async function tick(){try{const r=await fetch(`/api/live/${shop}?t=${encodeURIComponent(t)}`);if(!r.ok)return;const d=await r.json();
 document.getElementById('shop').textContent=d.shop_name;
-const qrUrl=d.chat_url||(d.whatsapp_number?'https://wa.me/'+d.whatsapp_number.replace(/\\D/g,'')+'?text='+encodeURIComponent(joinText(d.whatsapp_join_code)):'');
-if(!qrDone&&qrUrl){const q=qrcode(0,'M');q.addData(qrUrl);q.make();document.getElementById('q').innerHTML=q.createImgTag(8,8);qrDone=true}
+const qrUrl=d.door_url||(d.whatsapp_number?'https://wa.me/'+d.whatsapp_number.replace(/\\D/g,'')+'?text='+encodeURIComponent(joinText(d.whatsapp_join_code)):'');
+if(!qrDone&&qrUrl){const q=qrcode(0,'M');q.addData(qrUrl);q.make();document.getElementById('q').innerHTML=q.createImgTag(8,8);document.getElementById('qrcard').style.display='block';qrDone=true}
 anim(document.getElementById('tot'),Number(d.stats.paid_total),true);anim(document.getElementById('cnt'),Number(d.stats.paid_count),false);anim(document.getElementById('fee'),Number(d.stats.fees_saved),true);
 const paidKeys=d.payments.filter(p=>p.status==='PAID').map(p=>p.name+p.paid_at);
 const fresh=seen?d.payments.filter(p=>p.status==='PAID'&&!seen.has(p.name+p.paid_at)):[];
@@ -175,12 +170,13 @@ _PRIVACY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8
 <style>body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1f2533}
 h1{font-size:28px}h2{font-size:19px;margin-top:28px}small{color:#667}</style></head><body>
 <h1>Aviso de privacidad de __APP__</h1>
-<p>__APP__ es una herramienta que permite a tiendas en línea cobrar con CoDi (Banco de México) desde su checkout, desde un chat web o WhatsApp mediante un asistente de inteligencia artificial y desde asistentes de IA compatibles con MCP. Este aviso explica qué datos tratamos cuando alguien compra en una tienda que usa __APP__.</p>
+<p>__APP__ es una herramienta que permite a tiendas en línea recibir pedidos en grupo, en los que cada persona paga su parte con CoDi (Banco de México), además de cobrar con CoDi desde su checkout y mediante asistentes de inteligencia artificial. Este aviso explica qué datos tratamos cuando alguien compra en una tienda que usa __APP__.</p>
 <h2>Qué datos tratamos</h2>
 <ul>
 <li><b>Mensajes</b> que la persona envía a la tienda por el chat web o por WhatsApp; en WhatsApp, también su número y nombre de perfil. En el chat web la conversación se identifica con un código aleatorio guardado en su navegador.</li>
 <li><b>Datos del pedido</b> que la persona comparte para comprar: productos, nombre, forma de entrega y dirección de envío.</li>
-<li><b>Número de celular</b> al que se envía la solicitud de cobro CoDi. En nuestros registros de pago solo guardamos sus últimos 4 dígitos.</li>
+<li><b>Pedidos en grupo:</b> el nombre que cada persona escribe y lo que eligió son visibles para quienes tienen el link del grupo. La dirección de entrega solo la ve quien organiza y la tienda.</li>
+<li><b>Número de celular</b> al que se envía la solicitud de cobro CoDi. En pedidos en grupo y pagos al recibir, el celular completo se guarda solo hasta que la persona paga; después conservamos únicamente sus últimos 4 dígitos.</li>
 <li><b>Estado del pago</b> (pendiente o pagado) y su monto.</li>
 </ul>
 <p>__APP__ <b>no recibe ni guarda</b> datos de tarjetas, contraseñas ni claves bancarias. El cliente aprueba cada pago en la app de su propio banco.</p>
@@ -195,7 +191,7 @@ h1{font-size:28px}h2{font-size:19px;margin-top:28px}small{color:#667}</style></h
 <li><b>Amazon Web Services</b>, donde se aloja el servicio.</li>
 </ul>
 <h2>Cuánto tiempo los conservamos</h2>
-<p>El historial de conversación (chat web y WhatsApp) se borra automáticamente 7 días después del último mensaje. Los pedidos creados por asistentes de IA se borran a los 3 días si no se pagan. Los registros de pago se conservan mientras la tienda use __APP__. Cuando una tienda desinstala la app, dejamos de acceder a sus datos.</p>
+<p>El historial de conversación (chat web y WhatsApp) se borra automáticamente 7 días después del último mensaje. Los pedidos creados por asistentes de IA se borran a los 3 días si no se pagan. Los pedidos en grupo se borran 60 días después de crearse. Los registros de pago se conservan mientras la tienda use __APP__. Cuando una tienda desinstala la app, dejamos de acceder a sus datos.</p>
 <h2>Tus derechos</h2>
 <p>Puedes pedir acceso, corrección o eliminación de tus datos a la tienda donde compraste, por sus canales de contacto. La tienda nos hará llegar la solicitud y la atenderemos.</p>
 <p><small>Última actualización: __DATE__</small></p>
@@ -207,25 +203,36 @@ def privacy_page() -> str:
 
 
 _HOME_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>__APP__ · Cobros CoDi con IA</title>
-<meta name="description" content="__APP__: cobros CoDi instantáneos y sin comisiones para tiendas en línea, desde el checkout, WhatsApp y asistentes de IA.">
-<style>body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2533;background:#f6f7fb}
-.w{max-width:880px;margin:0 auto;padding:56px 24px}h1{font-size:44px;line-height:1.1;margin:0 0 12px}
-.lead{font-size:20px;color:#4a5268;margin:0 0 36px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.c{background:#fff;border-radius:14px;padding:22px;box-shadow:0 1px 3px #0001}.c h3{margin:0 0 6px;font-size:18px}
-.c p{margin:0;color:#4a5268;font-size:15px}footer{margin-top:48px;color:#778;font-size:14px}a{color:#2453d4}</style></head><body><div class="w">
-<h1>__APP__</h1><p class="lead">Cobros CoDi para tiendas en línea: instantáneos, sin comisiones y sin tarjetas. El cliente aprueba cada pago desde la app de su banco.</p>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>__APP__ · Pedido en grupo con CoDi</title>
+<meta name="description" content="__APP__: pedidos en grupo para tiendas Shopify en México. Cada quien elige lo suyo y paga su parte con CoDi; la tienda recibe un solo pedido, ya pagado.">
+<style>body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2533;background:#fbf7f2}
+.w{max-width:920px;margin:0 auto;padding:56px 24px}h1{font-size:46px;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}h1 em{font-style:normal;color:#e4007c}
+.lead{font-size:20px;color:#4a5268;margin:0 0 28px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.c{background:#fff;border-radius:16px;padding:22px;box-shadow:0 1px 3px #0001}.c h3{margin:0 0 6px;font-size:18px}
+.c p{margin:0;color:#4a5268;font-size:15px}.hero{background:#0b1736;color:#fff;border-radius:20px;padding:26px 28px;margin:0 0 28px}
+.hero h2{margin:0 0 10px;font-size:22px}.hero ol{margin:0;padding-left:22px;color:#d5dbef;font-size:18px}.hero b{color:#ffc72c}
+.cta{display:inline-block;background:#e4007c;color:#fff;font-weight:700;padding:14px 22px;border-radius:14px;text-decoration:none;margin:0 0 30px}
+footer{margin-top:48px;color:#778;font-size:14px}a{color:#2453d4}</style></head><body><div class="w">
+<h1>Pidan juntos.<br><em>Cada quien paga lo suyo.</em></h1>
+<p class="lead">Con __APP__, cualquier tienda Shopify en México tiene su página de <b>pedidos en grupo</b>: la oficina, la familia o los vecinos arman un solo pedido, y a cada quien le llega <b>su cobro CoDi</b> a la app de su banco.</p>
+<a class="cta" href="/grupo/kitkatz-qqxbczsy">Ver la tienda de demostración →</a>
+<div class="hero"><h2>🛍️ Así funciona</h2><ol>
+<li>Alguien crea el pedido en la página de la tienda y comparte el link en el grupo de WhatsApp.</li>
+<li>Cada quien abre el link, sin instalar nada, y elige lo suyo.</li>
+<li>Le llega <b>el cobro CoDi de su parte</b> a su app bancaria y lo aprueba con su huella.</li>
+<li>Todos ven en vivo quién ya pagó: <b>✅ Ana · ✅ Luis · ⏳ Caro</b>.</li>
+<li>Se cierra y la tienda recibe <b>un solo pedido, ya pagado</b>, con lo de cada quien separado.</li></ol></div>
 <div class="grid">
-<div class="c"><h3>🛒 En el checkout</h3><p>Método de pago "Paga con CoDi" para Shopify: el cliente escanea un QR o recibe la solicitud de cobro en su app bancaria, y el pedido se marca como pagado solo.</p></div>
-<div class="c"><h3>💬 Vendedora con IA</h3><p>Un asistente con IA atiende a tus clientes en un chat web (o por WhatsApp), recomienda productos del catálogo, arma el pedido y envía el cobro CoDi después de que el cliente lo confirma.</p></div>
-<div class="c"><h3>🤖 Desde asistentes de IA</h3><p>Cualquier asistente compatible con MCP puede comprar en tu tienda. La persona aprueba el pago en su banco: la IA nunca toca el dinero.</p></div>
+<div class="c"><h3>💸 Nadie pone por los demás</h3><p>Se acabó pagar todo y luego perseguir a cada quien con "¿me pasas tus $180?".</p></div>
+<div class="c"><h3>🔔 El cobro llega solo</h3><p>Sin pasar CLABEs ni revisar capturas: el banco confirma cada pago CoDi al instante.</p></div>
+<div class="c"><h3>📦 Un solo envío</h3><p>La tienda vende más por pedido y el grupo paga un solo envío, sin comisiones de tarjeta.</p></div>
 </div>
 <footer>__APP__ · Proyecto para el Hackatón México 2026 · <a href="/privacy">Aviso de privacidad</a></footer>
 </div></body></html>"""
 
 
-def home_page() -> str:
-    return _HOME_TEMPLATE.replace("__APP__", APP_NAME)
+def home_page(base_url: str = "") -> str:
+    return _HOME_TEMPLATE.replace("__APP__", APP_NAME).replace("__BASE__", _html.escape(base_url))
 
 
 _CHAT_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
@@ -302,3 +309,104 @@ def chat_page(shop: str, shop_name: str) -> str:
     return (_CHAT_TEMPLATE.replace("__CSS__", _BASE_CSS)
             .replace("__SHOP_NAME__", _html.escape(shop_name))
             .replace("__SHOP_JSON__", _json.dumps(shop).replace("<", "\\u003c")))
+
+
+_DOOR_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1736">
+<title>Cobro en la puerta · __APP__</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>__CSS__
+body{min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:17px}header span{font-size:12px;color:#b7c0dc}
+main{flex:1;padding:18px;max-width:520px;width:100%;margin:0 auto}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 1px 3px #0001;margin-bottom:14px}
+.ord{font-size:14px;color:var(--muted)}.amt{font-size:44px;font-weight:800;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.items{font-size:14px;color:#3b4560;margin:0;padding-left:18px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:17px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;margin-top:10px}
+.pri{background:var(--rosa);color:#fff}.sec{background:#fff;color:var(--navy);border:1.5px solid #d5d9e5}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;margin-top:14px;cursor:pointer;width:100%}
+input{width:100%;font:inherit;font-size:22px;padding:14px;border:1.5px solid #d5d9e5;border-radius:12px;text-align:center;letter-spacing:.06em}
+.wait{display:flex;gap:12px;align-items:center;background:#fff4d6;color:#7a5200;border-radius:14px;padding:14px 16px;font-weight:600}
+.sp{width:20px;height:20px;border:3px solid #e8c36a;border-top-color:#7a5200;border-radius:50%;animation:r 1s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(360deg)}}
+#qr{text-align:center}#qr img{width:100%;max-width:300px;height:auto}
+.err{color:#b00045;font-weight:600;margin-top:10px}
+.full{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;z-index:5}
+.full.ok{background:var(--verde)}.full.done{background:var(--navy)}.full.no{background:#5b6275}
+.full .big{font-size:76px;line-height:1}.full h1{font-size:34px;margin:14px 0 6px}.full p{font-size:19px;margin:0 0 6px;opacity:.95}
+.full .btn{max-width:420px;background:#fff;color:var(--verde)}
+</style></head><body>
+<header><b>🚚 Cobro en la puerta</b><span>__APP__ · CoDi</span></header>
+<main>
+<div class="card"><div class="ord" id="shop">Cargando…</div><div class="amt" id="amt">—</div><ul class="items" id="items"></ul></div>
+<div id="act"></div>
+<div class="card" id="qrbox" style="display:none"><div id="qr"></div><p style="text-align:center;color:var(--muted);margin:10px 0 0">El cliente lo escanea desde la app de su banco</p></div>
+<div class="err" id="err"></div>
+<button class="link" id="refuse" onclick="refuse()">El cliente no recibió el paquete</button>
+</main>
+<div class="full ok" id="paid"><div class="big">✅</div><h1>¡Pagado!</h1><p id="paidmsg"></p><p><b>Entrega el paquete</b></p><button class="btn" onclick="deliver()">Confirmar entrega 📦</button></div>
+<div class="full done" id="done"><div class="big">📦</div><h1>Entregado</h1><p id="donemsg"></p><p style="opacity:.75;font-size:15px">Pagado con CoDi y marcado como entregado en la tienda.</p></div>
+<div class="full no" id="refused"><div class="big">↩️</div><h1>No entregado</h1><p>Regresa el paquete a la tienda.</p></div>
+<script>
+const TOKEN=__TOKEN_JSON__,API='/api/entrega/'+encodeURIComponent(TOKEN);
+const $=id=>document.getElementById(id);let d=null,other=false,busy=false,timer=null;
+const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n||0));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(path,body){$('err').textContent='';busy=true;render();try{const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Error');d=j}catch(e){$('err').textContent=e.message}finally{busy=false;render()}}
+function render(){if(!d)return;$('shop').textContent=`${d.shop_name} · Pedido ${d.name}`;$('amt').textContent=fmt(d.amount);
+$('items').innerHTML=d.items.map(i=>`<li>${esc(i)}</li>`).join('');
+const show=(id,on)=>$(id).style.display=on?'flex':'none';
+show('paid',d.status==='PAID'&&!d.delivered);show('done',d.delivered);show('refused',d.refused&&d.status!=='PAID');
+$('paidmsg').textContent=`${fmt(d.amount)} · ${d.name}`+(d.seconds_to_pay!=null?` · en ${d.seconds_to_pay} s`:'');
+$('donemsg').textContent=`${d.name} · ${fmt(d.amount)}`;
+if(d.status==='PAID'||d.refused){$('act').innerHTML='';$('qrbox').style.display='none';$('refuse').style.display='none';return}
+let h='';if(d.push_sent_to)h+=`<div class="wait"><div class="sp"></div><div>Cobro enviado a ${esc(d.push_sent_to)}.<br><small style="font-weight:500">El cliente lo aprueba en la app de su banco…</small></div></div>`;
+if(d.cod_phone&&!other)h+=`<button class="btn pri" ${busy?'disabled':''} onclick="charge()">📲 ${d.push_sent_to?'Reenviar':'Cobrar'} a ${esc(d.cod_phone)}</button><button class="link" onclick="other=true;render()">Usar otro celular</button>`;
+else h+=`<div class="card" style="margin:10px 0 0"><input id="ph" inputmode="numeric" maxlength="14" placeholder="Celular del cliente"><button class="btn pri" ${busy?'disabled':''} onclick="charge($('ph').value)">📲 Enviar cobro CoDi</button></div>`;
+h+=`<button class="btn sec" ${busy?'disabled':''} onclick="showQr()">🔳 Mostrar QR para escanear</button>`;
+if($('act').dataset.h!==h){const keep=$('ph')?.value;$('act').innerHTML=h;$('act').dataset.h=h;if(keep&&$('ph'))$('ph').value=keep}
+if(d.qr_string&&qrShown&&$('qr').dataset.s!==d.qr_string){const q=qrcode(0,'M');q.addData(d.qr_string);q.make();$('qr').innerHTML=q.createImgTag(7,8);$('qr').dataset.s=d.qr_string;$('qrbox').style.display='block'}}
+let qrShown=false;
+function charge(phone){call('/cobrar',{phone:phone||''})}
+function showQr(){qrShown=true;call('/qr',{})}
+function deliver(){call('/entregado',{})}
+function refuse(){if(confirm('¿Marcar que el cliente no recibió el paquete?'))call('/rechazado',{})}
+async function poll(){clearTimeout(timer);if(!busy){try{const r=await fetch(API);if(r.ok){d=await r.json();render()}}catch(e){}}
+timer=setTimeout(poll,d&&d.status!=='PAID'&&(d.push_sent_to||qrShown)?2000:6000)}
+poll();
+</script></body></html>"""
+
+
+def door_page(token: str) -> str:
+    import json as _json
+    return (_DOOR_TEMPLATE.replace("__CSS__", _BASE_CSS).replace("__APP__", APP_NAME)
+            .replace("__TOKEN_JSON__", _json.dumps(token).replace("<", "\\u003c")))
+
+
+_LABEL_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Etiqueta __ORDER__ · __APP__</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>__CSS__
+body{background:#e9ebf1;padding:24px}.lab{width:4in;min-height:6in;background:#fff;margin:0 auto;border:2px dashed #b9bfcd;border-radius:12px;padding:.3in;display:flex;flex-direction:column;align-items:center;text-align:center}
+.tag{background:var(--rosa);color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;font-size:15px}
+h1{font-size:30px;margin:14px 0 2px}.shop{color:var(--muted);font-size:15px}.amt{font-size:38px;font-weight:800;margin:8px 0}
+#q img{width:2.6in;height:auto}.how{font-size:13px;color:#3b4560;margin-top:10px;line-height:1.5}
+.bar{text-align:center;margin:18px}button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+@media print{body{background:#fff;padding:0}.bar{display:none}.lab{border:0;margin:0}}
+</style></head><body>
+<div class="bar"><button onclick="print()">🖨️ Imprimir etiqueta</button></div>
+<div class="lab"><span class="tag">PAGA AL RECIBIR · CoDi</span><h1>Pedido __ORDER__</h1><div class="shop">__SHOP__</div>
+<div class="amt">__AMOUNT__</div><div id="q"></div>
+<div class="how"><b>Repartidor:</b> escanea este código con la cámara de tu celular para cobrar.<br>Entrega el paquete solo cuando tu pantalla diga <b>✅ Pagado</b>.</div></div>
+<script>const q=qrcode(0,'M');q.addData(__URL_JSON__);q.make();document.getElementById('q').innerHTML=q.createImgTag(6,4);</script>
+</body></html>"""
+
+
+def label_page(url: str, shop_name: str, record: dict) -> str:
+    import json as _json
+    amount = f"${float(record.get('amount') or 0):,.2f} MXN"
+    return (_LABEL_TEMPLATE.replace("__CSS__", _BASE_CSS).replace("__APP__", APP_NAME)
+            .replace("__ORDER__", _html.escape(str(record.get("name", ""))))
+            .replace("__SHOP__", _html.escape(shop_name)).replace("__AMOUNT__", amount)
+            .replace("__URL_JSON__", _json.dumps(url).replace("<", "\\u003c")))

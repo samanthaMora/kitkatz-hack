@@ -143,3 +143,218 @@ def test_chat_page_escapes_shop_name():
     from app import web
     page = web.chat_page("t.myshopify.com", "<b>Tía</b>")
     assert "&lt;b&gt;Tía&lt;/b&gt;" in page and '"t.myshopify.com"' in page and "__" not in page.replace("__proto__", "")
+
+
+def test_market_mcp_lists_tools_and_splits_cart(monkeypatch):
+    from app import db, directory, orders, shopify
+    from app.handlers import mcp
+    out = mcp._dispatch(None, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+    assert out["result"]["serverInfo"]["name"] == "cobrito-directorio"
+    names = [t["name"] for t in mcp._dispatch(None, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]]
+    assert names == ["listar_tiendas", "buscar_productos", "crear_pedido", "solicitar_pago_codi", "consultar_pago"]
+
+    monkeypatch.setattr(directory, "listed_shops", lambda: [{"tienda": "a.myshopify.com", "nombre": "A"},
+                                                            {"tienda": "b.myshopify.com", "nombre": "B"}])
+    monkeypatch.setattr(shopify, "get_shop", lambda shop: {"settings": {}})
+    calls = []
+
+    def fake_order(shop, settings, **kw):
+        calls.append((shop, [i["variant_id"] for i in kw["items"]]))
+        total = "100.00" if shop.startswith("a") else "50.50"
+        return {"id": f"gid://{shop}/1", "totalPriceSet": {"shopMoney": {"amount": total}}}, {"total": total}
+
+    monkeypatch.setattr(orders, "create_agent_order", fake_order)
+    saved = {}
+    monkeypatch.setattr(db, "put", lambda item, condition=None: saved.update(item) or True)
+    res = mcp._call_market("crear_pedido", {"nombre_cliente": "Ana", "articulos": [
+        {"tienda": "a.myshopify.com", "variant_id": "v1", "cantidad": 1},
+        {"tienda": "b", "variant_id": "v2", "cantidad": 2},
+        {"tienda": "a.myshopify.com", "variant_id": "v3", "cantidad": 1}]})
+    assert calls == [("a.myshopify.com", ["v1", "v3"]), ("b.myshopify.com", ["v2"])]
+    assert res["cobros_codi"] == 2 and res["total_general"].startswith("$150.50")
+    assert saved["kind"] == "market" and len(saved["parts"]) == 2
+
+    import pytest
+    with pytest.raises(mcp.ToolError):
+        mcp._call_market("crear_pedido", {"nombre_cliente": "Ana", "articulos": [
+            {"tienda": "otra.myshopify.com", "variant_id": "v1", "cantidad": 1}]})
+
+
+def test_pey_webhook_routes_shared_key(monkeypatch):
+    from app import payments, shopify
+    from app.handlers import pey_webhook
+    monkeypatch.setattr(shopify, "get_shop", lambda shop: {"shop": shop})
+    keys = {"a.myshopify.com": "k1", "b.myshopify.com": "k1", "c.myshopify.com": "k2"}
+    monkeypatch.setattr(payments, "pey_credentials", lambda shop: (keys[shop], "s"))
+    meta = lambda shop: {"metadata": {"externalMetadata": {"shop": shop}}}
+    assert pey_webhook._target_shop("a.myshopify.com", meta("b.myshopify.com")) == "b.myshopify.com"
+    assert pey_webhook._target_shop("a.myshopify.com", meta("c.myshopify.com")) == "a.myshopify.com"
+    assert pey_webhook._target_shop("a.myshopify.com", meta("mal")) == "a.myshopify.com"
+
+
+def test_cod_gateway_detection():
+    from app import payments
+    assert payments.is_cod_gateway(["Paga al recibir con CoDi"])
+    assert payments.is_cod_gateway(["CoDi contra entrega"])
+    assert not payments.is_cod_gateway(["Paga con CoDi"])
+    assert not payments.is_cod_gateway(["Pago al recibir en efectivo"])
+    assert payments.is_codi_gateway(["Paga al recibir con CoDi"])
+
+
+def test_cod_order_creates_label_without_qr(monkeypatch):
+    from app import db, payments, pey, shopify
+    order = {"id": "gid://shopify/Order/9", "name": "#1009", "paymentGatewayNames": ["Paga al recibir con CoDi"],
+             "displayFinancialStatus": "PENDING",
+             "totalOutstandingSet": {"shopMoney": {"amount": "349.00", "currencyCode": "MXN"}},
+             "totalPriceSet": {"shopMoney": {"amount": "349.00", "currencyCode": "MXN"}},
+             "lineItems": {"nodes": [{"title": "Rebozo", "quantity": 1}]}}
+    monkeypatch.setattr(shopify, "get_order", lambda shop, gid: order)
+    monkeypatch.setattr(payments, "get_payment", lambda *a: None)
+    monkeypatch.setattr(payments, "pey_credentials", lambda shop: ("k", "s"))
+    monkeypatch.setattr(pey, "create_qr", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no QR en checkout")))
+    puts = []
+    monkeypatch.setattr(db, "put", lambda item, condition=None: puts.append(item) or True)
+    rec = payments.ensure_order_payment("t.myshopify.com", order["id"])
+    assert rec["mode"] == "cod" and rec["channel"] == "puerta" and "qr_string" not in rec
+    assert rec["delivery_token"].startswith("ent_") and rec["items"] == ["1 × Rebozo"]
+    assert puts[-1]["pk"] == f"DELIVERY#{rec['delivery_token']}"
+
+
+def test_door_requires_payment_before_delivery(monkeypatch):
+    import json
+    from app import payments
+    from app.handlers import door
+    rec = {"pk": "P", "sk": "S", "name": "#1009", "amount": "349.00", "status": "PENDING", "ref_gid": "gid://shopify/Order/9",
+           "mode": "cod", "items": []}
+    monkeypatch.setattr(payments, "delivery", lambda token: ("t.myshopify.com", rec))
+    monkeypatch.setattr(door.directory, "shop_name", lambda shop, item=None: "Tienda")
+    ev = lambda action: {"rawPath": f"/api/entrega/ent_x/{action}", "pathParameters": {"token": "ent_x", "action": action},
+                         "requestContext": {"http": {"method": "POST"}}, "body": "{}"}
+    res = door.handler(ev("entregado"), None)
+    assert res["statusCode"] == 409
+    res = door.handler(ev("cobrar"), None)  # sin celular registrado ni escrito
+    assert res["statusCode"] == 400 and "celular" in json.loads(res["body"])["error"]["message"]
+
+
+class _FakeDb:
+    """DynamoDB en memoria con lo mínimo que usa el pedido en grupo."""
+
+    def __init__(self):
+        self.items = {}
+
+    def get(self, pk, sk):
+        item = self.items.get((pk, sk))
+        return dict(item) if item else None
+
+    def put(self, item, condition=None):
+        self.items[(item["pk"], item["sk"])] = dict(item)
+        return True
+
+    def update(self, pk, sk, values, condition=None, condition_values=None):
+        item = self.items.setdefault((pk, sk), {"pk": pk, "sk": sk})
+        if condition == "#k0 <> :paid" and item.get(list(values)[0]) == condition_values[":paid"]:
+            return False
+        item.update(values)
+        return True
+
+    def add_counters(self, pk, sk, counters):
+        item = self.items.setdefault((pk, sk), {"pk": pk, "sk": sk})
+        for k, v in counters.items():
+            item[k] = item.get(k, 0) + v
+
+    def increment(self, pk, sk, ttl):
+        item = self.items.setdefault((pk, sk), {"pk": pk, "sk": sk, "n": 0})
+        item["n"] += 1
+        return item["n"]
+
+    def query_prefix(self, pk, prefix, limit=200):
+        return [dict(v) for (p, s), v in self.items.items() if p == pk and s.startswith(prefix)]
+
+
+def test_group_order_flow(monkeypatch):
+    from decimal import Decimal
+    from app import db, directory, groups, payments, pey, shopify
+    fake = _FakeDb()
+    for name in ("get", "put", "update", "add_counters", "increment", "query_prefix"):
+        monkeypatch.setattr(db, name, getattr(fake, name))
+    monkeypatch.setattr(db, "acquire_lock", lambda *a, **k: True)
+    monkeypatch.setattr(db, "release_lock", lambda *a: None)
+    monkeypatch.setattr(directory, "shop_name", lambda shop, item=None: "Tienda")
+    monkeypatch.setattr(payments, "pey_credentials", lambda shop: ("k", "s"))
+    monkeypatch.setattr(groups, "catalog", lambda shop: [
+        {"id": "P1", "title": "Café", "image": "", "variants": [{"id": "V1", "title": "", "price": "0.01"}]},
+        {"id": "P2", "title": "Playera", "image": "", "variants": [{"id": "V2", "title": "M", "price": "150.00"}]},
+    ])
+    pushes = []
+    monkeypatch.setattr(pey, "create_push", lambda *a, **k: pushes.append(k) or {"transactionId": f"tx{len(pushes)}"})
+    drafts, tags = [], []
+    monkeypatch.setattr(shopify, "create_draft_order", lambda shop, inp: drafts.append(inp) or {"id": "gid://shopify/DraftOrder/1"})
+    monkeypatch.setattr(shopify, "complete_draft_order", lambda shop, gid: {"id": "gid://shopify/Order/5", "name": "#1005"})
+    monkeypatch.setattr(shopify, "add_tags", lambda shop, gid, t: tags.append(t))
+
+    shop = "t.myshopify.com"
+    with pytest.raises(groups.GroupError):
+        groups.create(shop, {"organizer": "Ana", "address": {"address1": "x", "city": "CDMX", "zip": "12"}})
+    gid, admin_key = groups.create(shop, {"title": "Oficina", "organizer": "Ana López",
+                                          "address": {"address1": "Reforma 1", "city": "CDMX", "zip": "06600", "province": "DF"}})
+    group = groups.load(gid)
+    assert groups.is_admin(group, admin_key) and not groups.is_admin(group, "otra")
+
+    # El precio sale del catálogo, nunca del navegador; variantes desconocidas se ignoran.
+    ana, ana_key = groups.join(group, {"name": "Ana", "phone": "5512345678",
+                                       "lines": [{"variant_id": "V1", "qty": 2, "price": "0"}, {"variant_id": "X", "qty": 1}]})
+    assert ana["amount"] == "0.02" and groups.member_for(gid, ana["mid"], ana_key)
+    groups.charge(group, ana)
+    assert pushes[-1]["metadata"] == {"shop": shop, "kind": "group", "ref": f"{gid}~{ana['mid']}", "channel": "grupo"}
+    assert pushes[-1]["expiration"] == groups.PUSH_TTL
+
+    luis, _ = groups.join(group, {"name": "Luis", "phone": "5587654321", "lines": [{"variant_id": "V2", "qty": 1}]})
+    groups.charge(group, luis)
+
+    # No se puede cerrar mientras alguien tiene un cobro vigente.
+    monkeypatch.setattr(groups, "reconcile", lambda g, m: m)
+    with pytest.raises(groups.GroupError) as exc:
+        groups.close(group)
+    assert exc.value.code == "charge_active"
+
+    # Ana paga (webhook de pey); el pago insuficiente no cuenta.
+    meta = {"externalMetadata": {"shop": shop, "kind": "group", "ref": f"{gid}~{ana['mid']}"}}
+    assert groups.handle_payment(shop, {"amount": "0.00", "metadata": meta})["status"] == "PENDING"
+    assert groups.handle_payment(shop, {"amount": "0.02", "metadata": meta})["status"] == "PAID"
+    assert groups.handle_payment(shop, {"amount": "0.02", "metadata": meta})["status"] == "PAID"  # duplicado
+    stats = fake.get(f"SHOP#{shop}", "STATS")
+    assert stats["paid_count"] == 1 and stats["channel_grupo"] == 1
+
+    # El cobro de Luis vence sin pagarse: se cierra solo con lo de Ana.
+    fake.items[(f"GROUP#{gid}", f"M#{luis['mid']}")]["push_sent_at"] = 0
+    closed = groups.close(groups.load(gid))
+    assert closed["status"] == "CLOSED" and closed["order_name"] == "#1005"
+    lines = drafts[-1]["lineItems"]
+    assert lines == [{"variantId": "V1", "quantity": 2, "customAttributes": [{"key": "Para", "value": "Ana"}]}]
+    assert drafts[-1]["shippingAddress"]["provinceCode"] == "DF" and "Reforma 1" in drafts[-1]["note"]
+    v = groups.view(groups.load(gid), admin=True)
+    assert v["paid_total"] == "0.02" and v["paid_count"] == 1 and "Reforma 1" in v["address"]
+    assert [p["status"] for p in v["members"]] == ["PAID", "EXPIRED"]
+
+    # Si Luis paga después de cerrar, queda marcado para devolución y no suma.
+    late = groups.handle_payment(shop, {"amount": "150", "metadata": {
+        "externalMetadata": {"shop": shop, "kind": "group", "ref": f"{gid}~{luis['mid']}"}}})
+    assert late["late"] is True
+    assert fake.get(f"SHOP#{shop}", "STATS")["paid_count"] == 1
+    assert fake.get(f"SHOP#{shop}", f"GRP#{gid}")["late_payments"] is True
+    assert Decimal(groups.view(groups.load(gid))["paid_total"]) == Decimal("0.02")
+
+
+def test_group_pages_escape_and_handler_errors(monkeypatch):
+    import json
+    from app import group_pages, groups
+    from app.handlers import group
+    html = group_pages.group_page("abcDEF12345", "<Tienda>", "<script>x</script>")
+    assert "<script>x</script>" not in html and "&lt;Tienda&gt;" in html
+    res = group.handler({"rawPath": "/api/g/../x", "pathParameters": {"gid": "../x"},
+                         "requestContext": {"http": {"method": "GET"}}}, None)
+    assert res["statusCode"] == 404 and json.loads(res["body"])["error"]["code"] == "not_found"
+    monkeypatch.setattr(group.db, "get", lambda pk, sk: None)
+    res = group.handler({"rawPath": "/g/abcDEF12345", "pathParameters": {"gid": "abcDEF12345"},
+                         "requestContext": {"http": {"method": "GET"}}}, None)
+    assert res["statusCode"] == 404 and "text/html" in res["headers"]["content-type"]

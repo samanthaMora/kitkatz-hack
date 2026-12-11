@@ -40,6 +40,8 @@ def secret_arn() -> str:
 
 def main() -> None:
     ask_all = "--all" in sys.argv
+    # --only llave1,llave2: pregunta solo esas (aunque ya estén configuradas).
+    only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
     sm = boto3.client("secretsmanager")
     arn = secret_arn()
     try:
@@ -51,8 +53,10 @@ def main() -> None:
 
     print("Enter vacío = conservar el valor actual.\n")
     for key, label, hidden in FIELDS:
+        if only is not None and key not in only:
+            continue
         has = bool(current.get(key))
-        if has and not ask_all:
+        if has and not ask_all and only is None:
             print(f"✓ {label}: ya configurado")
             continue
         suffix = " [configurado]" if has else ""

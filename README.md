@@ -1,10 +1,10 @@
-# Cobrito · Cobros CoDi con IA para Shopify
+# Cobrito · Las IAs compran en tiendas mexicanas y pagan con CoDi
 
-Cobrito permite que una tienda de Shopify cobre con **CoDi** (Banco de México) en tres canales:
+Cobrito convierte cualquier tienda de Shopify en una tienda que los asistentes de IA pueden encontrar y comprar, con pago **CoDi** (Banco de México). La persona aprueba cada pago en su app bancaria: **la IA nunca toca el dinero**.
 
-1. **Checkout de Shopify**: método de pago "Paga con CoDi". En la página de gracias, el cliente recibe la solicitud de cobro en su app bancaria o escanea un QR. Cuando paga, el pedido se marca como pagado automáticamente.
+1. **Directorio Cobrito para asistentes de IA (MCP)**: un solo conector (`/mcp`) busca en todas las tiendas que usan Cobrito a la vez, arma un carrito con productos de varias tiendas (un pedido por tienda) y cada tienda envía su propio cobro CoDi, directo a su cuenta. También hay un conector por tienda (`/mcp/<tienda>`).
 2. **Vendedora con IA (Claude) en un chat web**: sin instalar nada, el cliente abre `/chat/<tienda>`; el agente busca en el catálogo real, arma el pedido, pide confirmación explícita y envía el cobro CoDi a la app bancaria del cliente. El mismo agente funciona por WhatsApp (Meta Cloud API o Twilio).
-3. **Servidor MCP**: cualquier asistente de IA puede comprar en la tienda. La persona aprueba el pago en su app bancaria; la IA nunca toca el dinero.
+3. **CoDi en el checkout de Shopify**: método de pago "Paga con CoDi". En la página de gracias, el cliente recibe la solicitud de cobro en su app bancaria o escanea un QR. Cuando paga, el pedido se marca como pagado automáticamente.
 
 Incluye un panel para el comercio dentro de Shopify Admin y una pantalla en vivo de pagos.
 

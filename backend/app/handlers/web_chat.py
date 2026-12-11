@@ -12,7 +12,7 @@ import time
 
 import boto3
 
-from .. import agent, config, db, http, notify, payments, shopify, web, webchat
+from .. import agent, config, db, directory, http, notify, payments, shopify, web, webchat
 
 log = logging.getLogger()
 _lambda = None
@@ -51,24 +51,12 @@ def _session(value) -> str:
     return value
 
 
-def _shop_name(shop: str, item: dict) -> str:
-    name = ((item.get("settings") or {}).get("display_name") or item.get("shop_name") or "").strip()
-    if name:
-        return name
-    try:
-        name = shopify.shop_info(shop).get("name") or shop
-        db.update(item["pk"], item["sk"], {"shop_name": name})
-        return name
-    except Exception:  # noqa: BLE001
-        return shop.split(".")[0]
-
-
 def _page(event):
     try:
         shop, item = _shop(event)
     except http.HttpError:
         return http.html("<h1>Tienda no encontrada</h1>", 404)
-    return http.html(web.chat_page(shop, _shop_name(shop, item)))
+    return http.html(web.chat_page(shop, directory.shop_name(shop, item)))
 
 
 def _send(event, shop: str):

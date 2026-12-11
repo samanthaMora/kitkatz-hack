@@ -105,7 +105,11 @@ def exchange_token(shop: str, session_token: str) -> dict:
         item["refresh_token"] = data["refresh_token"]
     existing = db.get(f"SHOP#{shop}", "META") or {}
     item["settings"] = existing.get("settings", {})
+    for key in ("shop_name",):
+        if existing.get(key):
+            item[key] = existing[key]
     db.put(item)
+    db.put({"pk": "DIRECTORY", "sk": shop, "shop": shop, "registered_at": now})
     return item
 
 
@@ -143,7 +147,7 @@ def access_token(shop: str) -> str:
 
 
 # Si la app pide permisos nuevos, el token guardado no los tiene: se hace token exchange otra vez.
-REQUIRED_SCOPES = {"write_products", "write_orders", "write_draft_orders"}
+REQUIRED_SCOPES = {"write_products", "write_orders", "write_draft_orders", "write_merchant_managed_fulfillment_orders"}
 
 
 def ensure_installed(shop: str, session_token: str) -> dict:
@@ -208,6 +212,8 @@ query Order($id: ID!) {
     paymentGatewayNames
     totalOutstandingSet { shopMoney { amount currencyCode } }
     totalPriceSet { shopMoney { amount currencyCode } }
+    displayFulfillmentStatus
+    lineItems(first: 20) { nodes { title quantity } }
   }
 }
 """
@@ -237,6 +243,66 @@ def mark_order_paid(shop: str, gid: str) -> dict:
             return order
         raise ShopifyGraphQLError(json.dumps(errors))
     return data["order"]
+
+
+RECENT_PENDING = """
+query Recent($q: String!) {
+  orders(first: 30, sortKey: CREATED_AT, reverse: true, query: $q) {
+    nodes { id name paymentGatewayNames displayFinancialStatus }
+  }
+}
+"""
+
+
+def recent_pending_orders(shop: str) -> list[dict]:
+    """Pedidos recientes sin pagar (para encontrar los de pago al recibir)."""
+    return graphql(shop, RECENT_PENDING, {"q": "financial_status:pending OR financial_status:partially_paid"})["orders"]["nodes"]
+
+
+FULFILLMENT_ORDERS = """
+query FO($id: ID!) { order(id: $id) { fulfillmentOrders(first: 10) { nodes { id status } } } }
+"""
+
+FULFILL = """
+mutation Fulfill($f: FulfillmentInput!) {
+  fulfillmentCreate(fulfillment: $f) { fulfillment { id status } userErrors { field message } }
+}
+"""
+
+DELIVERED = """
+mutation Delivered($e: FulfillmentEventInput!) {
+  fulfillmentEventCreate(fulfillmentEvent: $e) { fulfillmentEvent { id status } userErrors { field message } }
+}
+"""
+
+TAGS_ADD = """
+mutation Tags($id: ID!, $tags: [String!]!) { tagsAdd(id: $id, tags: $tags) { userErrors { message } } }
+"""
+
+
+def add_tags(shop: str, gid: str, tags: list[str]) -> None:
+    graphql(shop, TAGS_ADD, {"id": order_gid(gid), "tags": tags})
+
+
+def fulfill_order(shop: str, gid: str) -> str | None:
+    """Marca el pedido como enviado y entregado (lo entregó el repartidor en la puerta)."""
+    nodes = graphql(shop, FULFILLMENT_ORDERS, {"id": order_gid(gid)})["order"]["fulfillmentOrders"]["nodes"]
+    open_ids = [n["id"] for n in nodes if n["status"] in ("OPEN", "IN_PROGRESS", "SCHEDULED")]
+    if not open_ids:
+        return None  # ya estaba preparado
+    data = graphql(shop, FULFILL, {"f": {
+        "lineItemsByFulfillmentOrder": [{"fulfillmentOrderId": i} for i in open_ids],
+        "notifyCustomer": False,
+    }})["fulfillmentCreate"]
+    if data.get("userErrors"):
+        raise ShopifyGraphQLError(json.dumps(data["userErrors"]))
+    fid = data["fulfillment"]["id"]
+    try:
+        graphql(shop, DELIVERED, {"e": {"fulfillmentId": fid, "status": "DELIVERED",
+                                        "message": "Entregado en la puerta, pagado con CoDi"}})
+    except Exception:  # noqa: BLE001 - el estado "entregado" es un extra
+        log.warning("No se pudo registrar el evento de entrega de %s", gid)
+    return fid
 
 
 SHOP_INFO = """
@@ -270,12 +336,12 @@ query Products($q: String, $first: Int!) {
 PRODUCTS_ALL_QUERY = PRODUCTS_QUERY.replace("sortKey: RELEVANCE", "sortKey: TITLE")
 
 
-def search_products(shop: str, text: str, first: int = 8) -> list[dict]:
+def search_products(shop: str, text: str, first: int = 8, fallback: bool = True) -> list[dict]:
     q = (text or "").strip()
     query = PRODUCTS_QUERY if q else PRODUCTS_ALL_QUERY
     variables = {"first": first, "q": f"status:active AND ({q})" if q else "status:active"}
     nodes = graphql(shop, query, variables)["products"]["nodes"]
-    if not nodes and q:
+    if not nodes and q and fallback:
         # Búsqueda laxa: sin coincidencia exacta, devuelve el catálogo para que el agente elija.
         nodes = graphql(shop, PRODUCTS_ALL_QUERY, {"first": 25, "q": "status:active"})["products"]["nodes"]
     out = []

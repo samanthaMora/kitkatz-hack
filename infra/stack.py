@@ -99,6 +99,8 @@ class CodiShopStack(Stack):
         whatsapp_fn = make_fn("WhatsAppWebhookFn", "app.handlers.whatsapp_webhook.handler")
         mcp_fn = make_fn("McpFn", "app.handlers.mcp.handler", timeout=29)
         chat_fn = make_fn("WebChatFn", "app.handlers.web_chat.handler", timeout=20)
+        door_fn = make_fn("DoorFn", "app.handlers.door.handler", timeout=25)
+        group_fn = make_fn("GroupFn", "app.handlers.group.handler", timeout=29)
 
         # El webhook de WhatsApp responde rápido y delega al agente de forma asíncrona.
         whatsapp_fn.add_environment("AGENT_WORKER_FN", agent_worker_fn.function_name)
@@ -140,11 +142,23 @@ class CodiShopStack(Stack):
         route("/webhooks/whatsapp", [G, P], whatsapp_fn)
         route("/webhooks/twilio", [P], whatsapp_fn)
         route("/mcp/{shop}", [G, P], mcp_fn)
+        route("/mcp", [G, P], mcp_fn)
+        # Pago al recibir: pantalla del repartidor y etiqueta del paquete
+        route("/entrega/{token}", [G], door_fn)
+        route("/entrega/{token}/etiqueta", [G], door_fn)
+        route("/api/entrega/{token}", [G], door_fn)
+        route("/api/entrega/{token}/{action}", [P], door_fn)
+        # Pedido en grupo: página de la tienda y página de cada grupo
+        route("/grupo/{shop}", [G], group_fn)
+        route("/api/grupo/{shop}", [G, P], group_fn)
+        route("/g/{gid}", [G], group_fn)
+        route("/api/g/{gid}", [G], group_fn)
+        route("/api/g/{gid}/{action}", [P], group_fn)
         route("/chat", [G], chat_fn)
         route("/chat/{shop}", [G], chat_fn)
         route("/api/chat/{shop}", [G, P], chat_fn)
 
-        for fn in (admin_fn, checkout_fn, pey_webhook_fn, mcp_fn, agent_worker_fn, chat_fn):
+        for fn in (admin_fn, checkout_fn, pey_webhook_fn, mcp_fn, agent_worker_fn, chat_fn, door_fn, group_fn):
             fn.add_environment("PUBLIC_BASE_URL", api.api_endpoint)
 
         CfnOutput(self, "ApiUrl", value=api.api_endpoint)

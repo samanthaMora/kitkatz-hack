@@ -22,7 +22,7 @@ def handler(event, context):
         payload = http.json_body(event)
         if topic == "orders/create":
             if payments.is_codi_gateway(payload.get("payment_gateway_names")):
-                # Pre-generamos el QR para que la página de "Gracias" cargue al instante.
+                # Pre-generamos el cobro (QR, o etiqueta de pago al recibir) para que todo cargue al instante.
                 payments.ensure_order_payment(shop, payload["admin_graphql_api_id"])
         elif topic == "app/uninstalled":
             db.update(f"SHOP#{shop}", "META", {"access_token": "", "uninstalled": True})

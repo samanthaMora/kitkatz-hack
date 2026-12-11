@@ -37,6 +37,38 @@ function CodiPayment() {
 }
 
 function EditorPreview() {
+  if (payment?.mode === 'cod') {
+    return (
+      <s-section heading="Pagas con CoDi al recibir tu paquete">
+        <s-stack gap="base">
+          <s-stack direction="inline" gap="small-200" alignItems="center">
+            <s-text>Total a pagar en la entrega:</s-text>
+            <s-text type="strong">{formatMoney(payment?.amount)}</s-text>
+          </s-stack>
+          <s-text color="subdued">
+            Sin efectivo y sin pagar por adelantado: cuando el repartidor llegue con tu paquete, te llegará la
+            solicitud de cobro CoDi a la app de tu banco. La apruebas con tu huella y te entregan tu pedido.
+          </s-text>
+          {payment?.cod_phone ? (
+            <s-banner tone="success" heading={`Te cobraremos al celular ${payment.cod_phone}`}>
+              <s-text>Ten a la mano tu app bancaria cuando llegue tu paquete. Puedes cambiar el número abajo.</s-text>
+            </s-banner>
+          ) : null}
+          <s-phone-field
+            label="Celular ligado a tu banca móvil"
+            type="mobile"
+            value={phone}
+            error={pushError}
+            onInput={(e) => setPhone(e.currentTarget.value)}
+          />
+          <s-button variant={payment?.cod_phone ? 'secondary' : 'primary'} loading={sending} onClick={saveCodPhone}>
+            {payment?.cod_phone ? 'Cambiar celular' : 'Guardar celular para el cobro'}
+          </s-button>
+        </s-stack>
+      </s-section>
+    );
+  }
+
   return (
     <s-section heading="Termina tu pago con CoDi">
       <s-stack gap="base">
@@ -105,9 +137,9 @@ function LivePayment() {
     };
   }, [orderId]);
 
-  // 2) Mientras esté pendiente, revisamos el estado cada pocos segundos
+  // 2) Mientras esté pendiente, revisamos el estado cada pocos segundos (en pago al recibir no hace falta)
   useEffect(() => {
-    if (state !== 'pending') return undefined;
+    if (state !== 'pending' || payment?.mode === 'cod') return undefined;
     pollRef.current = setInterval(async () => {
       try {
         const {data} = await api(`/api/checkout/status?order_id=${encodeURIComponent(orderId)}`);
@@ -120,7 +152,29 @@ function LivePayment() {
       }
     }, POLL_MS);
     return () => clearInterval(pollRef.current);
-  }, [state, orderId]);
+  }, [state, orderId, payment?.mode]);
+
+  async function saveCodPhone() {
+    setPushError('');
+    const digits = phone.replace(/\D/g, '').slice(-10);
+    if (digits.length !== 10) {
+      setPushError('Escribe los 10 dígitos de tu celular');
+      return;
+    }
+    setSending(true);
+    try {
+      const {data} = await api('/api/checkout/cod-phone', {
+        method: 'POST',
+        body: JSON.stringify({order_id: orderId, phone: digits}),
+      });
+      setPayment(data.payment);
+      setPhone('');
+    } catch (err) {
+      setPushError(err.message);
+    } finally {
+      setSending(false);
+    }
+  }
 
   async function sendPush() {
     setPushError('');

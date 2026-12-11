@@ -1,0 +1,20 @@
+{%- assign tienda = shop.permanent_domain | remove: '.myshopify.com' -%}
+<a class="cobrito-grupo-flotante" href="https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/grupo/{{ tienda }}"
+   style="position:fixed;{{ block.settings.lado }}:18px;bottom:18px;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;
+   background:{{ block.settings.color }};color:#fff;font:600 15px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+   padding:14px 18px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.18)">
+  🛍️ {{ block.settings.texto }}
+</a>
+
+{% schema %}
+{
+  "name": "Pedir en grupo (flotante)",
+  "target": "body",
+  "settings": [
+    { "type": "text", "id": "texto", "label": "Texto", "default": "Pedir en grupo" },
+    { "type": "color", "id": "color", "label": "Color", "default": "#e4007c" },
+    { "type": "select", "id": "lado", "label": "Posición", "default": "right",
+      "options": [ { "value": "right", "label": "Derecha" }, { "value": "left", "label": "Izquierda" } ] }
+  ]
+}
+{% endschema %}

@@ -2,11 +2,12 @@
 
 POST /api/checkout/payment  {order_id}         -> crea/obtiene el QR CoDi del pedido
 POST /api/checkout/push     {order_id, phone}  -> envía la solicitud de cobro a la app bancaria
+POST /api/checkout/cod-phone {order_id, phone} -> pago al recibir: celular al que llegará el cobro en la puerta
 GET  /api/checkout/status?order_id=...         -> estado (la extensión hace polling)
 """
 import time
 
-from .. import http, payments, pey, shopify
+from .. import db, http, payments, pey, shopify
 from ..http import HttpError
 
 
@@ -62,6 +63,21 @@ def handler(event, context):
             raise HttpError(400, str(exc), "invalid_phone") from exc
         except pey.PeyError as exc:
             raise HttpError(502, f"pey: {exc.message}", "pey_error") from exc
+        return http.respond(200, {"payment": payments.public_view(record)})
+
+    if route == "cod-phone":
+        # Pago al recibir: el cliente deja el celular al que le llegará el cobro cuando llegue su paquete.
+        body = http.json_body(event)
+        gid = _order_id(body.get("order_id"))
+        record = payments.get_payment(shop, payments.KIND_ORDER, gid)
+        if not record or record.get("mode") != "cod":
+            raise HttpError(404, "Cobro no encontrado", "not_found")
+        phone = payments.normalize_mx_phone(body.get("phone", ""))
+        if not phone:
+            raise HttpError(400, "El celular debe tener 10 dígitos", "invalid_phone")
+        if record.get("status") != payments.PAID:
+            db.update(record["pk"], record["sk"], {"cod_phone": phone})
+            record["cod_phone"] = phone
         return http.respond(200, {"payment": payments.public_view(record)})
 
     if route == "status":

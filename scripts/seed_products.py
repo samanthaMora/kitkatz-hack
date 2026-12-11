@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Crea el catálogo de demostración (productos mexicanos) en la tienda de Shopify.
 
-Uso:  scripts/seed_products.py [--hide-samples]
+Uso:  scripts/seed_products.py [--shop=x.myshopify.com] [--group=despensa|artesania] [--hide-samples]
+  --shop          tienda destino (por omisión, la tienda de la demo).
+  --group         solo ese grupo de productos; los del otro grupo pasan a borrador en esa tienda.
+                  Así la demo tiene dos tiendas distintas: una de despensa y otra de artesanías.
   --hide-samples  pasa a borrador los productos de ejemplo de Shopify (snowboards, cera de esquí).
 
 Es idempotente: si un producto con el mismo handle ya existe, lo actualiza en vez de duplicarlo.
@@ -19,6 +22,7 @@ VENDOR = "Hecho en México"
 PRODUCTS = [
     {
         "handle": "cafe-chiapas-altura-500g",
+        "group": "despensa",
         "title": "Café de Chiapas de altura · 500 g",
         "type": "Café",
         "tags": ["café", "chiapas", "orgánico", "regalo", "desayuno"],
@@ -28,6 +32,7 @@ PRODUCTS = [
     },
     {
         "handle": "jarro-barro-oaxaca",
+        "group": "despensa",
         "title": "Jarro de barro de Oaxaca",
         "type": "Cocina",
         "tags": ["barro", "oaxaca", "artesanía", "cocina", "regalo", "café de olla"],
@@ -37,6 +42,7 @@ PRODUCTS = [
     },
     {
         "handle": "chocolate-mesa-oaxaca-500g",
+        "group": "despensa",
         "title": "Chocolate de mesa oaxaqueño · 500 g",
         "type": "Despensa",
         "tags": ["chocolate", "oaxaca", "cacao", "despensa", "regalo"],
@@ -46,6 +52,7 @@ PRODUCTS = [
     },
     {
         "handle": "salsa-macha-artesanal",
+        "group": "despensa",
         "title": "Salsa macha artesanal · 250 ml",
         "type": "Despensa",
         "tags": ["salsa", "picante", "chile", "despensa", "veracruz"],
@@ -55,6 +62,7 @@ PRODUCTS = [
     },
     {
         "handle": "alebrije-tallado-mano",
+        "group": "artesania",
         "title": "Alebrije tallado a mano · mediano",
         "type": "Artesanía",
         "tags": ["alebrije", "oaxaca", "artesanía", "decoración", "regalo"],
@@ -64,6 +72,7 @@ PRODUCTS = [
     },
     {
         "handle": "vainilla-papantla-3-vainas",
+        "group": "despensa",
         "title": "Vainilla de Papantla · 3 vainas",
         "type": "Despensa",
         "tags": ["vainilla", "veracruz", "repostería", "despensa", "regalo"],
@@ -73,6 +82,7 @@ PRODUCTS = [
     },
     {
         "handle": "rebozo-algodon-tenancingo",
+        "group": "artesania",
         "title": "Rebozo de algodón de Tenancingo",
         "type": "Textil",
         "tags": ["rebozo", "textil", "artesanía", "regalo", "moda"],
@@ -82,6 +92,7 @@ PRODUCTS = [
     },
     {
         "handle": "bolsa-palma-tejida",
+        "group": "artesania",
         "title": "Bolsa de palma tejida",
         "type": "Accesorios",
         "tags": ["palma", "bolsa", "artesanía", "playa", "regalo"],
@@ -91,6 +102,7 @@ PRODUCTS = [
     },
     {
         "handle": "plato-talavera-puebla",
+        "group": "artesania",
         "title": "Plato de talavera poblana · 25 cm",
         "type": "Cocina",
         "tags": ["talavera", "puebla", "cerámica", "decoración", "cocina", "regalo"],
@@ -121,7 +133,7 @@ IMAGES: dict[str, tuple[str, str, str]] = {
                               "AlejandroLinaresGarcia", "CC BY-SA 4.0"),
 }
 
-FIND = """query($q: String!) { products(first: 1, query: $q) { nodes { id title media(first: 1) { nodes { id } } } } }"""
+FIND = """query($q: String!) { products(first: 1, query: $q) { nodes { id title status media(first: 1) { nodes { id } } } } }"""
 
 SET = """mutation($input: ProductSetInput!) {
   productSet(synchronous: true, input: $input) {
@@ -169,10 +181,21 @@ def product_input(p: dict, existing: dict | None) -> dict:
     return data
 
 
+def _arg(name: str) -> str:
+    return next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), "")
+
+
 def main() -> None:
-    shop = config.secret("default_shop")
-    print(f"Tienda: {shop}")
+    shop = shopify.valid_shop(_arg("shop") or config.secret("default_shop"))
+    group = _arg("group")
+    print(f"Tienda: {shop}" + (f" · grupo: {group}" if group else ""))
     for p in PRODUCTS:
+        if group and p["group"] != group:
+            found = shopify.graphql(shop, FIND, {"q": f"handle:{p['handle']}"})["products"]["nodes"]
+            if found and found[0]["status"] == "ACTIVE":
+                shopify.graphql(shop, UPDATE, {"p": {"id": found[0]["id"], "status": "DRAFT"}})
+                print(f"  ⤵ borrador (otro grupo): {p['title']}")
+            continue
         found = shopify.graphql(shop, FIND, {"q": f"handle:{p['handle']}"})["products"]["nodes"]
         existing = found[0] if found else None
         res = shopify.graphql(shop, SET, {"input": product_input(p, existing)})["productSet"]
