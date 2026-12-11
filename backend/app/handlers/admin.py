@@ -21,7 +21,7 @@ log = logging.getLogger()
 EDITABLE = {
     "pey_api_key", "pey_webhook_secret", "display_name", "shipping_flat", "free_shipping_over",
     "pickup_address", "agent_instructions", "whatsapp_number", "whatsapp_join_code", "ask_address",
-    "directory", "directory_description", "slug",
+    "directory", "directory_description", "slug", "kind",
 }
 SECRET_FIELDS = {"pey_api_key", "pey_webhook_secret"}
 MONEY_FIELDS = {"shipping_flat", "free_shipping_over"}
@@ -103,6 +103,8 @@ def _save_settings(shop: str, settings: dict, body: dict) -> dict:
         if key not in EDITABLE:
             continue
         value = str(value if value is not None else "").strip()
+        if key == "kind" and value != "cafe":
+            value = ""  # súper o tiendita, el valor por defecto
         if key == "slug":
             value = directory.claim_slug(shop, value, settings.get("slug", ""))
         if key in SECRET_FIELDS and (not value or value.startswith("••••")):

@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 code,.copy{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f1f2f6;padding:3px 6px;border-radius:6px;word-break:break-all}
 .copy{cursor:pointer;display:inline-block;margin-top:4px}.copy:hover{background:#e7e9f1}
 label{display:block;font-size:12px;font-weight:600;margin:12px 0 4px}
-input,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
+input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:#fff}
 textarea{min-height:70px}
 button{background:var(--navy);color:#fff;border:0;border-radius:9px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:13px}
 button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
@@ -65,6 +65,7 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 <label>Secreto del webhook de pey</label><input name="pey_webhook_secret" autocomplete="off" placeholder="whsec_…">
 <label>Nombre de tu tienda (así la ven tus clientes)</label><input name="display_name" placeholder="Nombre de tu tienda">
 <label>Nombre corto para el link de tu tienda (…/t/<b>nombre</b>)</label><input name="slug" maxlength="24" pattern="[a-z0-9][a-z0-9-]{1,22}[a-z0-9]" placeholder="Ej. abarrotes-lupita" autocapitalize="none" spellcheck="false">
+<label>¿Qué vende tu tienda? (cambia los textos de tu página)</label><select name="kind"><option value="">Súper, abarrotes o tiendita</option><option value="cafe">Cafetería o comida preparada</option></select>
 <label>Descripción corta para el directorio de tiendas</label><input name="directory_description" maxlength="120" placeholder="Ej. Abarrotes, frutas y verduras con entrega el mismo día">
 <div class="row" style="margin-top:14px"><button type="submit">Guardar</button><button type="button" class="sec" onclick="testPey()">Probar conexión con pey</button></div>
 </form></div>

@@ -72,7 +72,7 @@ def stores() -> list[dict]:
     if cached and now - int(cached.get("at") or 0) < STORES_TTL:
         return cached.get("stores") or []
     out = [{"shop": e["tienda"], "id": e.get("slug") or handle(e["tienda"]), "name": e["nombre"],
-            "description": e.get("descripcion") or ""} for e in directory.listed_shops()]
+            "description": e.get("descripcion") or "", "kind": e.get("tipo") or "super"} for e in directory.listed_shops()]
     out.sort(key=lambda e: e["name"].lower())
     db.put({"pk": "DIRCACHE", "sk": "META", "at": now, "stores": out, "ttl": now + 3600})
     return out
@@ -100,6 +100,16 @@ def switch_shop(casa: dict, person: dict, target: str) -> dict:
     return store
 
 
+WELCOME = {
+    "super": "¡Hola! 👋 Soy el asistente del súper de «{name}». Díganme qué falta "
+             "(\"se acabó la leche\", \"agrega huevos y tortillas\") o mándenme foto de la lista, "
+             "y yo lo voy apuntando. Cuando quieran, lo pedimos y cada quien paga su parte con CoDi.",
+    "cafe": "¡Hola! 👋 Soy el asistente de pedidos de «{name}». Díganme qué se les antoja "
+            "(\"un capuchino y una concha\", \"lo mismo que Ana\") y yo lo voy apuntando. "
+            "Cuando quieran, lo pedimos y cada quien paga su parte con CoDi.",
+}
+
+
 # --- Casa y personas -------------------------------------------------------------------
 
 def create(shop: str, body: dict) -> tuple[str, str]:
@@ -118,9 +128,7 @@ def create(shop: str, body: dict) -> tuple[str, str]:
     db.put({"pk": f"SHOP#{shop}", "sk": f"CASA#{cid}", "cid": cid, "name": name, "created_at": now,
             "ttl": casa["ttl"]})
     _, key = join(casa, body.get("person"), body.get("phone"))
-    post(cid, "assistant", f"¡Hola! 👋 Soy el asistente del súper de «{name}». Díganme qué falta "
-                           f"(\"se acabó la leche\", \"agrega huevos y tortillas\") o mándenme foto de la lista, "
-                           f"y yo lo voy apuntando. Cuando quieran, lo pedimos y cada quien paga su parte con CoDi.")
+    post(cid, "assistant", WELCOME[directory.kind(shop)].format(name=name))
     return cid, key
 
 
@@ -375,11 +383,13 @@ def checkout(casa: dict, starter: dict, mode: str) -> dict:
              "snapshot": [{"variant_id": r["variant_id"], "qty": r["qty"]} for r in lst["items"]]}
     if order_lines:
         extra["order_lines"] = order_lines
-    gid, _ = groups.create_raw(casa["shop"], f"Súper de {casa['name']}"[:60], starter["name"], casa["address"], **extra)
+    cafe = directory.kind(casa["shop"]) == "cafe"
+    gid, _ = groups.create_raw(casa["shop"], f"{'Pedido' if cafe else 'Súper'} de {casa['name']}"[:60], starter["name"],
+                               casa["address"], **extra)
     group = groups.load(gid)
     db.update(casa["pk"], "META", {"round_gid": gid})
     casa["round_gid"] = gid
-    post(casa["cid"], "notice", f"🧾 {starter['name']} pidió el súper: {_money(total)}, {MODES[mode]}. "
+    post(casa["cid"], "notice", f"🧾 {starter['name']} {'hizo el pedido' if cafe else 'pidió el súper'}: {_money(total)}, {MODES[mode]}. "
                                 f"Revisen la app de su banco para aprobar su cobro CoDi.")
     failed = []
     for person, lines, amount in shares:
@@ -481,7 +491,8 @@ def on_closed(group: dict, paid: list[dict]) -> None:
                             group["shop"]: [{"variant_id": v, "qty": q} for v, q in ordered.items()]}
     db.update(casa["pk"], "META", values)
     shop_name = directory.shop_name(group["shop"])
-    post(cid, "notice", f"📦 ¡Listo el súper! Pedido {group.get('order_name')} por {_money(total)} "
+    post(cid, "notice", f"📦 ¡Listo {'el pedido' if directory.kind(group['shop']) == 'cafe' else 'el súper'}! "
+                        f"Pedido {group.get('order_name')} por {_money(total)} "
                         f"enviado a {shop_name}, ya pagado.")
 
 
@@ -507,7 +518,8 @@ def state(casa: dict, me: dict | None, after: int = 0) -> dict:
         counts[shop] = counts.get(shop, 0) + int(it["qty"])
     out["shop"] = handle(casa["shop"])
     out["stores"] = [{"id": e["id"], "name": e["name"], "description": e["description"],
-                      "count": counts.get(e["shop"], 0), "active": e["shop"] == casa["shop"]} for e in stores()]
+                      "count": counts.get(e["shop"], 0), "active": e["shop"] == casa["shop"],
+                      "kind": e.get("kind") or "super"} for e in stores()]
     out["last_order"] = casa.get("last_order")
     group = current_round(casa)
     if group:

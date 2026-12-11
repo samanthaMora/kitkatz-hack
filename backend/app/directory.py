@@ -38,6 +38,12 @@ def shop_name(shop: str, item: dict | None = None) -> str:
     return name or shop.split(".")[0]
 
 
+def kind(shop: str, item: dict | None = None) -> str:
+    """Qué vende la tienda: "super" (por defecto) o "cafe". Solo cambia los textos que ve la gente."""
+    item = item if item is not None else (shopify.get_shop(shop) or {})
+    return "cafe" if (item.get("settings") or {}).get("kind") == "cafe" else "super"
+
+
 def resolve(value: str) -> str:
     """Lo que viene en el link de una tienda: su nombre corto o su dominio de Shopify (con o sin .myshopify.com)."""
     value = str(value or "").strip().lower()
@@ -92,6 +98,7 @@ def listed_shops() -> list[dict]:
             "nombre": shop_name(shop, item),
             "descripcion": settings.get("directory_description", ""),
             "slug": settings.get("slug", ""),
+            "tipo": kind(shop, item),
         })
     return out
 

@@ -547,3 +547,14 @@ def test_short_links(monkeypatch):
     for page in (casa_pages.directory_page(), casa_pages.store_page(lupita, "Abarrotes <Lupita>")):
         assert not re.search(r"__[A-Z_]+__", page) and "Archivo" in page
     assert "Abarrotes &lt;Lupita&gt;" in page and "<Lupita>" not in page and '"lupita-abc123"' in page
+    assert "del súper" in page
+
+    # Una cafetería tiene sus propios textos: nada de "súper" ni de "lo que falta" en su página ni en el asistente.
+    cafe = casa_pages.store_page(lupita, "Café <Lupita>", "cafe")
+    assert not re.search(r"__[A-Z_0-9]+__", cafe) and "Café &lt;Lupita&gt;" in cafe
+    assert "del café" in cafe and "súper" not in cafe and "refri" not in cafe
+    assert directory.kind(lupita, {"settings": {"kind": "cafe"}}) == "cafe" and directory.kind(lupita, {}) == "super"
+    from app import casa_agent
+    monkeypatch.setattr(casa_agent, "_catalog_text", lambda shop: "- id 1: Capuchino · $0.01")
+    prompt = casa_agent.system_prompt({"name": "Depa", "shop": lupita}, "Café Lupita", "cafe")
+    assert "cafetería Café Lupita" in prompt and "súper" not in prompt

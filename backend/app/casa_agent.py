@@ -75,9 +75,16 @@ def _catalog_text(shop: str) -> str:
     return "\n".join(rows) or "(la tienda no tiene productos)"
 
 
-def system_prompt(house: dict, shop_name: str) -> str:
-    return f"""Eres el asistente del súper de la casa «{house['name']}». Las personas que viven ahí comparten un chat \
-contigo y una lista del súper de la tienda {shop_name}. Tu trabajo es mantener esa lista al día con lo que te van diciendo.
+def system_prompt(house: dict, shop_name: str, kind: str = "super") -> str:
+    cafe = kind == "cafe"
+    intro = (f"Eres el asistente de pedidos de la casa «{house['name']}». Las personas de la casa comparten un chat contigo "
+             f"y una lista de lo que van a pedir en la cafetería {shop_name}: cada quien dice lo que se le antoja (bebidas, "
+             f"pan, comida) y tú lo apuntas. Tu trabajo es mantener esa lista al día con lo que te van diciendo."
+             if cafe else
+             f"Eres el asistente del súper de la casa «{house['name']}». Las personas que viven ahí comparten un chat "
+             f"contigo y una lista del súper de la tienda {shop_name}. Tu trabajo es mantener esa lista al día con lo que "
+             f"te van diciendo.")
+    return f"""{intro}
 
 Cómo trabajas:
 - Cada mensaje viene con el nombre de quien lo escribió. Cuando alguien dice que falta algo, que se acabó o que quiere \
@@ -97,8 +104,8 @@ ofrece cambiar de tienda; cambia con cambiar_de_tienda solo si te lo piden o ace
 ahí eligen si paga una persona, parejo entre todos o cada quien lo suyo, y a cada quien le llega su cobro CoDi a la app \
 de su banco.
 - Responde en español de México, cálido y breve: una o dos líneas, como en un chat de WhatsApp. Confirma lo que hiciste \
-("Listo, apunté leche y huevo") y, si ayuda, el total de la lista. No repitas la lista completa salvo que la pidan.
-- Si te hablan de otra cosa, contesta amable en una línea y regresa al súper.
+("{'Listo, apunté un capuchino y una concha' if cafe else 'Listo, apunté leche y huevo'}") y, si ayuda, el total de la lista. No repitas la lista completa salvo que la pidan.
+- Si te hablan de otra cosa, contesta amable en una línea y regresa {'al pedido' if cafe else 'al súper'}.
 
 Catálogo de {shop_name} (precios en MXN):
 {_catalog_text(house['shop'])}"""
@@ -193,7 +200,7 @@ def run_turn(cid: str, pid: str) -> str | None:
     if not person:
         return None
     from . import directory
-    system = system_prompt(house, directory.shop_name(house["shop"]))
+    system = system_prompt(house, directory.shop_name(house["shop"]), directory.kind(house["shop"]))
 
     messages = []
     for i, t in enumerate(turns):
@@ -223,7 +230,7 @@ def run_turn(cid: str, pid: str) -> str | None:
         )
         messages.append({"role": "assistant", "content": [b.to_dict() for b in response.content]})
         if response.stop_reason == "refusal":
-            return "Con eso no te puedo ayudar, pero dime qué falta del súper y lo apunto 🛒"
+            return "Con eso no te puedo ayudar, pero dime qué quieres pedir y lo apunto 🛒"
         if response.stop_reason == "pause_turn":
             continue
         if response.stop_reason != "tool_use":

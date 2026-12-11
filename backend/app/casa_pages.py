@@ -249,38 +249,38 @@ _HEAD = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <style>__LCSS__</style></head><body>
 """
 
-_CHAT = """<div class="escena"><div class="chat" role="img" aria-label="Ejemplo: Luis escribe que se acabó la leche, el asistente lo apunta en la lista, cada quien paga su parte y el pedido queda pagado.">
+_CHAT = """<div class="escena"><div class="chat" role="img" aria-label="__K_CHAT_ARIA__">
 <div class="chat-cab"><strong>Depa de Reforma</strong><small>Ana, Luis, Caro y el asistente</small></div>
-<p class="bur"><b>Luis</b>se acabó la leche y ya no hay huevo</p>
-<p class="bur ia"><b>Asistente</b>Listo, apunté leche y huevo. Van 6 productos, <span class="monto">$258.00</span>.</p>
-<p class="bur yo">agrega lo de siempre para el desayuno</p>
-<p class="bur ia"><b>Asistente</b>Agregué café, pan y plátano.</p>
+<p class="bur"><b>Luis</b>__K_MSG1__</p>
+<p class="bur ia"><b>Asistente</b>__K_RESP1__ Van 6 productos, <span class="monto">$258.00</span>.</p>
+<p class="bur yo">__K_MSG2__</p>
+<p class="bur ia"><b>Asistente</b>__K_RESP2__</p>
 <p class="aviso">Caro pagó su parte · <span class="monto">$86.00</span></p>
-<p class="aviso ok">¡Listo el súper! Pedido #1042 pagado</p>
+<p class="aviso ok">__K_LISTO__ Pedido #1042 pagado</p>
 </div></div>"""
 
 _PASOS = """<section class="pasos" id="como">
-<h2>así se hace el súper</h2>
+<h2>__K_PASOS_H2__</h2>
 <div class="pasos-cuerpo">
 <ol>
 <li style="--i:0"><b>1</b><div><strong>Crea tu casa y comparte el link</strong><span>Se abre en el celular de todos. No hay nada que descargar.</span></div><em>30 segundos</em></li>
-<li style="--i:1"><b>2</b><div><strong>Díganle qué falta</strong><span>Por escrito o con foto de la lista del refri.</span></div><em>1 mensaje</em></li>
-<li style="--i:2"><b>3</b><div><strong>El asistente arma la lista</strong><span>Con los productos y precios reales de la tienda.</span></div><em>al momento</em></li>
+<li style="--i:1"><b>2</b><div>__K_PASO2__</div><em>1 mensaje</em></li>
+<li style="--i:2"><b>3</b><div>__K_PASO3__</div><em>al momento</em></li>
 <li style="--i:3"><b>4</b><div><strong>A cada quien le llega su cobro</strong><span>Lo apruebas en la app de tu banco, con CoDi.</span></div><em>1 toque</em></li>
-<li style="--i:4"><b>5</b><div><strong>Sale un solo pedido, ya pagado</strong><span>La tienda lo recibe en su Shopify y lo surte.</span></div><em>automático</em></li>
+<li style="--i:4"><b>5</b><div><strong>Sale un solo pedido, ya pagado</strong><span>__K_PASO5__</span></div><em>automático</em></li>
 </ol>
 <div class="pantalla" aria-hidden="true">
 <div class="esc" style="--i:0"><p class="eti">Tu casa</p><p class="grande">Depa de Reforma</p><p class="liga">…/c/k7m2xq9d</p><p class="gente"><i>A</i><i>L</i><i>C</i>Ana, Luis y Caro ya entraron</p></div>
-<div class="esc" style="--i:1"><p class="bur"><b>Luis</b>se acabó la leche y ya no hay huevo</p><p class="bur"><b>Caro</b>📷 foto de la lista del refri</p><p class="bur yo">y tortillas, porfa</p></div>
-<div class="esc" style="--i:2"><p class="eti">La lista de la casa</p><p class="fila"><span>Leche entera 1 L<small>la pidió Luis</small></span><span class="monto">× 2</span></p><p class="fila"><span>Huevo blanco 12 piezas<small>lo pidió Luis</small></span><span class="monto">× 1</span></p><p class="fila"><span>Tortillas de maíz 1 kg<small>las pidió Ana</small></span><span class="monto">× 1</span></p><p class="tot"><span>6 productos</span><span class="monto">$258.00</span></p></div>
-<div class="esc esc-banco" style="--i:3"><p class="eti">La app de tu banco</p><div class="cobro"><small>Cobro CoDi · tu parte del súper</small><strong class="monto">$86.00</strong><small>Depa de Reforma</small></div><p class="bt">Aprobar</p></div>
+<div class="esc" style="--i:1"><p class="bur"><b>Luis</b>__K_MSG1__</p>__K_ESC1__</div>
+<div class="esc" style="--i:2"><p class="eti">La lista de la casa</p>__K_ESC2__<p class="tot"><span>6 productos</span><span class="monto">$258.00</span></p></div>
+<div class="esc esc-banco" style="--i:3"><p class="eti">La app de tu banco</p><div class="cobro"><small>Cobro CoDi · tu parte __K_DEL__</small><strong class="monto">$86.00</strong><small>Depa de Reforma</small></div><p class="bt">Aprobar</p></div>
 <div class="esc esc-pagado" style="--i:4"><p class="pag">¡Pagado!</p><p class="pag-m monto">$258.00</p><p>Pedido #1042 · ya está en la tienda</p></div>
 </div></div></section>"""
 
 _CAMPOS = """<div><label for="nc">¿Cómo se llama tu casa?</label><input id="nc" maxlength="40" placeholder="Ej. Depa de Reforma, Familia López"></div>
 <div class="par"><div><label for="o">Tu nombre</label><input id="o" maxlength="30" autocomplete="given-name" required></div>
 <div><label for="ph">Tu celular (para CoDi)</label><input id="ph" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="10 dígitos" required></div></div>
-<div class="pila"><div><label for="a1">¿A dónde llega el súper?</label><input id="a1" maxlength="120" autocomplete="address-line1" placeholder="Calle y número" required></div>
+<div class="pila"><div><label for="a1">__K_LLEGA__</label><input id="a1" maxlength="120" autocomplete="address-line1" placeholder="Calle y número" required></div>
 <input id="a2" maxlength="120" autocomplete="address-line2" placeholder="Colonia" aria-label="Colonia">
 <div class="par"><input id="c" maxlength="60" autocomplete="address-level2" placeholder="Ciudad" aria-label="Ciudad" required><input id="z" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="Código postal" aria-label="Código postal" required></div>
 <select id="s" autocomplete="address-level1" aria-label="Estado"><option value="">Estado</option></select></div>
@@ -290,7 +290,7 @@ _CAMPOS = """<div><label for="nc">¿Cómo se llama tu casa?</label><input id="nc
 _PIE = """<footer class="pie oscuro">
 <p class="marca" aria-hidden="true">__APP__</p>
 <div class="pie-cols"><nav aria-label="Pie de página">__PIE_NAV__</nav>
-<p>La lista del súper de la casa: se arma platicando con un asistente de inteligencia artificial, se paga con CoDi y llega como un solo pedido a una tienda Shopify.</p></div>
+<p>__K_PIE__</p></div>
 <div class="pie-fin"><span>__APP__ · Hackatón México 2026</span><a href="/privacy">Aviso de privacidad</a></div>
 </footer>"""
 
@@ -391,32 +391,32 @@ $('f').onsubmit=async e=>{e.preventDefault();$('e').textContent='';
 </script></body></html>"""
 
 _STORE = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</a>
-<nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#catalogo">Qué hay</a><a href="/#crear">Otras tiendas</a></nav>
+<nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#catalogo">__K_NAV__</a><a href="/#crear">Otras tiendas</a></nav>
 <a class="btn btn-chico" href="#crear">Crear mi casa</a></header>
 <main>
 <section class="portada">
 <div class="campo"><div class="titular"><p class="sello">Estás en __SHOP__</p>
-<h1>la lista<br>del súper,<br>entre todos.</h1></div>
+<h1>__K_H1__</h1></div>
 """ + _CHAT + """</div>
-<div class="banda oscuro"><p>Compartan una sola lista con quienes viven contigo. El asistente apunta lo que falta con los productos de __SHOP__ y, cuando piden, a cada quien le llega su cobro CoDi.</p>
-<div class="banda-acciones"><a class="btn" href="#crear">Crear la lista de mi casa</a><a class="enlace" href="#catalogo">Ver qué hay en la tienda</a></div></div>
+<div class="banda oscuro"><p>__K_BANDA__</p>
+<div class="banda-acciones"><a class="btn" href="#crear">__K_CTA__</a><a class="enlace" href="#catalogo">__K_VER__</a></div></div>
 </section>
 """ + _PASOS + """
 <section class="cat" id="catalogo">
-<h2>lo que hay en la tienda</h2>
+<h2>__K_CAT_H2__</h2>
 <p class="sub"><span id="cuantos"></span>Los precios son los de __SHOP__. No agregamos comisión a tu pedido.</p>
 <div class="prods" id="cat"></div>
 </section>
 
 <section class="cierre" id="crear">
-<div class="cierre-texto"><h2>crea tu casa.</h2><p>Toma medio minuto. Después compartes el link con quienes viven contigo y empiezan a apuntar.</p></div>
-<div class="dialogo"><p class="dialogo-titulo">La lista de tu casa en __SHOP__</p>
+<div class="cierre-texto"><h2>crea tu casa.</h2><p>__K_CIERRE__</p></div>
+<div class="dialogo"><p class="dialogo-titulo">__K_DIALOGO__</p>
 <form id="f" autocomplete="on">
 """ + _CAMPOS + """<p class="err" id="e" role="alert"></p>
 </form></div>
 </section>
 </main>
-""" + _PIE.replace("__PIE_NAV__", '<a href="#como">Cómo funciona</a><a href="#catalogo">Qué hay en la tienda</a><a href="#crear">Crear mi casa</a><a href="/#crear">Otras tiendas</a>') + """
+""" + _PIE.replace("__PIE_NAV__", '<a href="#como">Cómo funciona</a><a href="#catalogo">__K_VER_PIE__</a><a href="#crear">Crear mi casa</a><a href="/#crear">Otras tiendas</a>') + """
 <script>
 const SHOP=__SHOP_JSON__;const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -425,7 +425,7 @@ fetch('/api/super/'+SHOP).then(r=>r.json()).then(d=>{
   const ps=d.products||[];
   const porPasillo={};ps.forEach(p=>(porPasillo[p.type||'']=porPasillo[p.type||'']||[]).push(p));
   const filas=Object.values(porPasillo),muestra=[];for(let i=0;muestra.length<Math.min(24,ps.length);i++)filas.forEach(f=>{if(f[i]&&muestra.length<24)muestra.push(f[i])});
-  if(ps.length>muestra.length)$('cuantos').textContent='Aquí va una probadita de los '+ps.length+' productos; en la app está todo, por pasillo y con buscador. ';
+  if(ps.length>muestra.length)$('cuantos').textContent='Aquí va una probadita de los '+ps.length+' productos; en la app está todo, __K_POR__ y con buscador. ';
   $('cat').innerHTML=ps.length?muestra.map(p=>`<div class="prod">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<i></i>'}<div><b>${esc(p.title)}</b><span class="monto">${money(Math.min(...p.variants.map(v=>+v.price)))}</span></div></div>`).join(''):'<p>La tienda todavía no tiene productos.</p>';
   const s=$('s');Object.entries(d.states||{}).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;s.appendChild(o)});
 }).catch(()=>{$('cat').innerHTML='<p>No se pudo cargar el catálogo. Recarga la página.</p>'});
@@ -525,7 +525,7 @@ html,body{height:100%}body{background:#efe9e1;overflow:hidden}
 <label for="jph">Tu celular (ahí te llega tu cobro CoDi)</label><input id="jph" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="10 dígitos" required>
 <button class="btn pri full" style="margin-top:18px">Entrar a la casa</button><div class="err" id="je"></div></form></div>
 
-<div class="sheet" id="spay"><div class="card"><h3>Pedir el súper · <span id="ptot"></span></h3><div style="color:var(--muted)">¿Cómo lo pagan? A cada quien le llega su cobro CoDi a la app de su banco.</div>
+<div class="sheet" id="spay"><div class="card"><h3>Pedir y pagar · <span id="ptot"></span></h3><div style="color:var(--muted)">¿Cómo lo pagan? A cada quien le llega su cobro CoDi a la app de su banco.</div>
 <div id="opts"></div><div id="pphone"></div>
 <button class="btn pri full" style="margin-top:16px" id="pgo">Mandar cobros</button><button class="btn ghost full" style="margin-top:8px" id="pno">Todavía no</button><div class="err" id="pe"></div></div></div>
 
@@ -601,7 +601,7 @@ function renderList(d){const l=d.list;const locked=!!d.round;const sig=JSON.stri
 
 function renderRound(d){const el=$('round');const r=d.round;
   if(!r){roundSig='';const o=d.last_order;
-    if(o&&o.at>hideOrder&&Date.now()/1000-o.at<6*3600){el.innerHTML=`<div class="okc">📦 <div>¡Listo el súper! Pedido ${esc(o.name||'')} · ${money(o.total)} pagado</div><button aria-label="Cerrar" id="ho">✕</button></div>`;
+    if(o&&o.at>hideOrder&&Date.now()/1000-o.at<6*3600){el.innerHTML=`<div class="okc">📦 <div>¡Listo! Pedido ${esc(o.name||'')} · ${money(o.total)} pagado</div><button aria-label="Cerrar" id="ho">✕</button></div>`;
       $('ho').onclick=()=>{hideOrder=o.at;localStorage.setItem('c:'+CID+':ho',o.at);el.innerHTML=''}}
     else el.innerHTML='';return}
   const me=r.me;left=me?me.seconds_left||0:0;
@@ -703,15 +703,83 @@ _DIR_DESC = ("La lista del súper de tu casa: díganle al asistente qué falta, 
              "su cobro CoDi a la app de su banco.")
 
 
-def _page(template: str, title: str, desc: str) -> str:
-    return (template.replace("__LCSS__", _LCSS).replace("__TITLE__", _html.escape(title))
+# Textos que cambian según lo que vende la tienda (ajuste "kind" de la tienda: súper por defecto o cafetería).
+_FILA = '<p class="fila"><span>{}<small>{}</small></span><span class="monto">× {}</span></p>'
+_COPY = {
+    "super": {
+        "CHAT_ARIA": "Ejemplo: Luis escribe que se acabó la leche, el asistente lo apunta en la lista, cada quien paga su parte y el pedido queda pagado.",
+        "MSG1": "se acabó la leche y ya no hay huevo",
+        "RESP1": "Listo, apunté leche y huevo.",
+        "MSG2": "agrega lo de siempre para el desayuno",
+        "RESP2": "Agregué café, pan y plátano.",
+        "LISTO": "¡Listo el súper!",
+        "PASOS_H2": "así se hace el súper",
+        "PASO2": "<strong>Díganle qué falta</strong><span>Por escrito o con foto de la lista del refri.</span>",
+        "PASO3": "<strong>El asistente arma la lista</strong><span>Con los productos y precios reales de la tienda.</span>",
+        "PASO5": "La tienda lo recibe en su Shopify y lo surte.",
+        "ESC1": '<p class="bur"><b>Caro</b>📷 foto de la lista del refri</p><p class="bur yo">y tortillas, porfa</p>',
+        "ESC2": (_FILA.format("Leche entera 1 L", "la pidió Luis", 2) + _FILA.format("Huevo blanco 12 piezas", "lo pidió Luis", 1)
+                 + _FILA.format("Tortillas de maíz 1 kg", "las pidió Ana", 1)),
+        "DEL": "del súper",
+        "LLEGA": "¿A dónde llega el súper?",
+        "NAV": "Qué hay",
+        "H1": "la lista<br>del súper,<br>entre todos.",
+        "BANDA": "Compartan una sola lista con quienes viven contigo. El asistente apunta lo que falta con los productos de __SHOP__ y, cuando piden, a cada quien le llega su cobro CoDi.",
+        "CTA": "Crear la lista de mi casa",
+        "VER": "Ver qué hay en la tienda",
+        "VER_PIE": "Qué hay en la tienda",
+        "CAT_H2": "lo que hay en la tienda",
+        "POR": "por pasillo",
+        "CIERRE": "Toma medio minuto. Después compartes el link con quienes viven contigo y empiezan a apuntar.",
+        "DIALOGO": "La lista de tu casa en __SHOP__",
+        "PIE": "La lista del súper de la casa: se arma platicando con un asistente de inteligencia artificial, se paga con CoDi y llega como un solo pedido a una tienda Shopify.",
+        "TITLE": "El súper de tu casa en {}",
+        "DESC": "La lista del súper de tu casa en {}: díganle al asistente qué falta, pidan juntos y cada quien paga su parte con CoDi.",
+    },
+    "cafe": {
+        "CHAT_ARIA": "Ejemplo: Luis pide un capuchino y una concha, el asistente lo apunta en el pedido, cada quien paga su parte y el pedido queda pagado.",
+        "MSG1": "a mí un capuchino y una concha",
+        "RESP1": "Listo, apunté un capuchino y una concha.",
+        "MSG2": "agrega lo de siempre para el desayuno",
+        "RESP2": "Agregué chilaquiles, jugo verde y café de olla.",
+        "LISTO": "¡Listo el café!",
+        "PASOS_H2": "así se pide el café",
+        "PASO2": "<strong>Díganle qué se les antoja</strong><span>Cada quien escribe lo suyo, como en cualquier chat.</span>",
+        "PASO3": "<strong>El asistente arma el pedido</strong><span>Con el menú y los precios reales de la cafetería.</span>",
+        "PASO5": "La cafetería lo recibe en su Shopify y lo prepara.",
+        "ESC1": '<p class="bur"><b>Caro</b>para mí un latte helado</p><p class="bur yo">y unos chilaquiles, porfa</p>',
+        "ESC2": (_FILA.format("Capuchino 12 oz", "lo pidió Luis", 1) + _FILA.format("Concha de vainilla", "la pidió Luis", 1)
+                 + _FILA.format("Chilaquiles verdes", "los pidió Ana", 1)),
+        "DEL": "del café",
+        "LLEGA": "¿A dónde llega el pedido?",
+        "NAV": "Menú",
+        "H1": "el pedido<br>del café,<br>entre todos.",
+        "BANDA": "Junten en un solo pedido lo que quiere cada quien en tu casa. El asistente lo apunta con el menú de __SHOP__ y, cuando piden, a cada quien le llega su cobro CoDi.",
+        "CTA": "Armar el pedido de mi casa",
+        "VER": "Ver el menú",
+        "VER_PIE": "Menú",
+        "CAT_H2": "lo que hay en el menú",
+        "POR": "por sección",
+        "CIERRE": "Toma medio minuto. Después compartes el link con quienes van a pedir contigo y empiezan a apuntar.",
+        "DIALOGO": "El pedido de tu casa en __SHOP__",
+        "PIE": "El pedido de la casa: se arma platicando con un asistente de inteligencia artificial, se paga con CoDi y llega como un solo pedido a una tienda Shopify.",
+        "TITLE": "Pidan entre todos en {}",
+        "DESC": "El pedido de tu casa en {}: díganle al asistente qué se les antoja, pidan juntos y cada quien paga su parte con CoDi.",
+    },
+}
+
+
+def _page(template: str, title: str, desc: str, kind: str = "super") -> str:
+    page = (template.replace("__LCSS__", _LCSS).replace("__TITLE__", _html.escape(title))
             .replace("__DESC__", _html.escape(desc)).replace("__APP__", APP))
+    for key, text in _COPY[kind if kind in _COPY else "super"].items():
+        page = page.replace(f"__K_{key}__", text)
+    return page
 
 
-def store_page(shop: str, shop_name: str) -> str:
-    page = _page(_STORE, f"El súper de tu casa en {shop_name}",
-                 f"La lista del súper de tu casa en {shop_name}: díganle al asistente qué falta, pidan juntos y "
-                 f"cada quien paga su parte con CoDi.")
+def store_page(shop: str, shop_name: str, kind: str = "super") -> str:
+    copy = _COPY[kind if kind in _COPY else "super"]
+    page = _page(_STORE, copy["TITLE"].format(shop_name), copy["DESC"].format(shop_name), kind)
     return page.replace("__SHOP_JSON__", _j(shop.split(".")[0])).replace("__SHOP__", _html.escape(shop_name))
 
 

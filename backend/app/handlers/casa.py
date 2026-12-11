@@ -126,7 +126,7 @@ def _route(event):
 
     if route.startswith(("/super/", "/t/")):
         shop = _shop(event)
-        return http.html(casa_pages.store_page(shop, directory.shop_name(shop)))
+        return http.html(casa_pages.store_page(shop, directory.shop_name(shop), directory.kind(shop)))
 
     if route.startswith("/api/super/"):
         shop = _shop(event)
