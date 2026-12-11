@@ -1,0 +1,398 @@
+[
+ {
+  "handle": "cafe-americano",
+  "title": "Café americano · 12 oz",
+  "type": "Bebidas calientes",
+  "tags": [
+   "café",
+   "americano"
+  ],
+  "description": "Café de grano recién molido, negro y aromático.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/1280px-A_small_cup_of_coffee.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Julius Schorzman / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "espresso-doble",
+  "title": "Espresso doble",
+  "type": "Bebidas calientes",
+  "tags": [
+   "café",
+   "espresso"
+  ],
+  "description": "Dos cargas de espresso con buena crema.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Cup_of_espresso_02.jpg/1280px-Cup_of_espresso_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Kritzolina / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "capuchino",
+  "title": "Capuchino · 12 oz",
+  "type": "Bebidas calientes",
+  "tags": [
+   "café",
+   "capuchino",
+   "leche"
+  ],
+  "description": "Espresso con leche vaporizada y mucha espuma.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Cappuccino-cup_20230110_104449.jpg/1280px-Cappuccino-cup_20230110_104449.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Ioacc1234red / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "latte",
+  "title": "Latte · 12 oz",
+  "type": "Bebidas calientes",
+  "tags": [
+   "café",
+   "latte",
+   "leche"
+  ],
+  "description": "Espresso con leche cremosa y una capa ligera de espuma.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/06/Latte_art.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Mortefot from Flickr / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "cafe-de-olla",
+  "title": "Café de olla · 12 oz",
+  "type": "Bebidas calientes",
+  "tags": [
+   "café",
+   "olla",
+   "canela"
+  ],
+  "description": "Café con canela y piloncillo, servido en jarrito.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Caf%C3%A9_de_olla_en_un_negocio_poblano.jpg/1280px-Caf%C3%A9_de_olla_en_un_negocio_poblano.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Luisalvaz / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "mocha",
+  "title": "Moka · 12 oz",
+  "type": "Bebidas calientes",
+  "tags": [
+   "café",
+   "chocolate"
+  ],
+  "description": "Espresso con chocolate y leche vaporizada.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Black_Mocha_-_Black_Mocha_2024-01-08.jpg/1280px-Black_Mocha_-_Black_Mocha_2024-01-08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Andy Li / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "chocolate-caliente",
+  "title": "Chocolate caliente · 12 oz",
+  "type": "Bebidas calientes",
+  "tags": [
+   "chocolate"
+  ],
+  "description": "Chocolate de mesa batido con leche, espumoso.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Hot_chocolate_in_Bengaluru_%282026%29_32.jpg/1280px-Hot_chocolate_in_Bengaluru_%282026%29_32.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Gpkp / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "te-chai",
+  "title": "Té chai latte · 12 oz",
+  "type": "Bebidas calientes",
+  "tags": [
+   "té",
+   "chai"
+  ],
+  "description": "Té negro especiado con leche vaporizada.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Milk_Masala_Tea.jpg/1280px-Milk_Masala_Tea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Gaurav Dhwaj Khadka / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "te-verde",
+  "title": "Té verde · 12 oz",
+  "type": "Bebidas calientes",
+  "tags": [
+   "té"
+  ],
+  "description": "Té verde en hoja, suave y ligero.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Green_Tea_in_Turkish_Cup_and_Saucer_04.jpg/1280px-Green_Tea_in_Turkish_Cup_and_Saucer_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Nizil Shah / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "cold-brew",
+  "title": "Cold brew · 16 oz",
+  "type": "Bebidas frías",
+  "tags": [
+   "café",
+   "frío"
+  ],
+  "description": "Café infusionado en frío durante 18 horas, con hielo.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Iced_Coffee_in_Glass_-_Sunshine_Coffee_-_Laramie_Cafe_%2853838344552%29.jpg/1280px-Iced_Coffee_in_Glass_-_Sunshine_Coffee_-_Laramie_Cafe_%2853838344552%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Tony Webster / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "frappe-cafe",
+  "title": "Frappé de café · 16 oz",
+  "type": "Bebidas frías",
+  "tags": [
+   "café",
+   "frappé",
+   "frío"
+  ],
+  "description": "Café con leche licuado con hielo y crema batida.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/7/73/Cafe-frape-glas-holztisch-unscharf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "philleb / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "latte-helado",
+  "title": "Latte helado · 16 oz",
+  "type": "Bebidas frías",
+  "tags": [
+   "café",
+   "frío",
+   "leche"
+  ],
+  "description": "Espresso con leche fría y hielo.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Iced_latte_-_BROR_2025-04-26.jpg/1280px-Iced_latte_-_BROR_2025-04-26.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Andy Li / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "jugo-verde",
+  "title": "Jugo verde · 16 oz",
+  "type": "Bebidas frías",
+  "tags": [
+   "jugo",
+   "desayuno"
+  ],
+  "description": "Nopal, piña, apio, perejil y naranja, hecho al momento.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Fresh_fruit_smoothie_preparation_with_assorted_fruits_on_a_table.jpg/1280px-Fresh_fruit_smoothie_preparation_with_assorted_fruits_on_a_table.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Shixart1985 / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "smoothie-fresa",
+  "title": "Smoothie de fresa · 16 oz",
+  "type": "Bebidas frías",
+  "tags": [
+   "smoothie",
+   "fresa"
+  ],
+  "description": "Fresa con plátano y yogurt natural.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Glass_of_strawberry_smoothie_%286828826294%29.jpg/1280px-Glass_of_strawberry_smoothie_%286828826294%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "woodleywonderworks / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "croissant",
+  "title": "Croissant de mantequilla",
+  "type": "Pan y postres",
+  "tags": [
+   "pan",
+   "croissant"
+  ],
+  "description": "Croissant hojaldrado, horneado en la mañana.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Croissants_au_beurre_%2818953292873%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Herry Wibisono (herryway) / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "concha-vainilla",
+  "title": "Concha de vainilla",
+  "type": "Pan y postres",
+  "tags": [
+   "pan dulce",
+   "concha"
+  ],
+  "description": "Pan dulce tradicional con costra de vainilla.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Concha_%28pan%29.jpg/1280px-Concha_%28pan%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Koffermejia / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "panque-platano",
+  "title": "Panqué de plátano · rebanada",
+  "type": "Pan y postres",
+  "tags": [
+   "panqué",
+   "plátano"
+  ],
+  "description": "Panqué casero de plátano con nuez.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Banana_bread_slices.jpg/1280px-Banana_bread_slices.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Shisma / Wikimedia Commons / CC BY 4.0"
+ },
+ {
+  "handle": "muffin-mora",
+  "title": "Muffin de mora azul",
+  "type": "Pan y postres",
+  "tags": [
+   "muffin"
+  ],
+  "description": "Muffin esponjoso con moras azules.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Muffin_NIH.jpg/1280px-Muffin_NIH.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "National Cancer Institute, Renee Comet (photographer) / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "galleta-avena",
+  "title": "Galleta de avena con pasas",
+  "type": "Pan y postres",
+  "tags": [
+   "galleta"
+  ],
+  "description": "Galleta grande de avena, suave por dentro.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Oatmeal_Raisin_cookie.jpg/1280px-Oatmeal_Raisin_cookie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Gaurav Dhwaj Khadka / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "brownie",
+  "title": "Brownie de chocolate",
+  "type": "Pan y postres",
+  "tags": [
+   "brownie",
+   "chocolate"
+  ],
+  "description": "Brownie denso de chocolate con nuez.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Chocolate_brownies_without_table.jpg/1280px-Chocolate_brownies_without_table.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "autor en Wikimedia Commons / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "pastel-zanahoria",
+  "title": "Pastel de zanahoria · rebanada",
+  "type": "Pan y postres",
+  "tags": [
+   "pastel"
+  ],
+  "description": "Pastel de zanahoria con betún de queso crema.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Carrot_cake_-_Milfey_Patisserie_2026-09-07.jpg/1280px-Carrot_cake_-_Milfey_Patisserie_2026-09-07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Andy Li / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "cheesecake",
+  "title": "Cheesecake · rebanada",
+  "type": "Pan y postres",
+  "tags": [
+   "pastel",
+   "queso"
+  ],
+  "description": "Pay de queso horneado con base de galleta.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Cheesecake_with_slice_cut_out.jpg/1280px-Cheesecake_with_slice_cut_out.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Martin van Dam / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "pay-limon",
+  "title": "Pay de limón · rebanada",
+  "type": "Pan y postres",
+  "tags": [
+   "pay",
+   "limón"
+  ],
+  "description": "Pay helado de limón con galleta María.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Nathan%27s_Giant_Hamburgers_Lemon_Meringue_Pie_slice_%2828722492010%29.jpg/1280px-Nathan%27s_Giant_Hamburgers_Lemon_Meringue_Pie_slice_%2828722492010%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Willis Lam / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "sandwich-jamon-queso",
+  "title": "Sándwich de jamón y queso",
+  "type": "Desayunos y comida",
+  "tags": [
+   "sándwich",
+   "lunch"
+  ],
+  "description": "Pan de caja tostado con jamón, queso y verduras.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/BK_Ham_and_Cheese_Sandwich.JPG/1280px-BK_Ham_and_Cheese_Sandwich.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Jerem43 / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "baguette-pollo",
+  "title": "Baguette de pollo",
+  "type": "Desayunos y comida",
+  "tags": [
+   "baguette",
+   "lunch"
+  ],
+  "description": "Baguette con pechuga de pollo, aguacate y jitomate.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Ham_and_cheese_sandwich.jpg/1280px-Ham_and_cheese_sandwich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "jeffreyw / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "molletes",
+  "title": "Molletes · 2 piezas",
+  "type": "Desayunos y comida",
+  "tags": [
+   "molletes",
+   "desayuno"
+  ],
+  "description": "Bolillo con frijoles, queso gratinado y pico de gallo.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Molletes_mexicanos.jpg/1280px-Molletes_mexicanos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Locker233 / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "chilaquiles-verdes",
+  "title": "Chilaquiles verdes",
+  "type": "Desayunos y comida",
+  "tags": [
+   "chilaquiles",
+   "desayuno"
+  ],
+  "description": "Totopos en salsa verde con crema, queso y cebolla.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/01_Chilaquiles_verdes_con_frijoles_chinos.jpg/1280px-01_Chilaquiles_verdes_con_frijoles_chinos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "ismael villafranco / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "huevos-al-gusto",
+  "title": "Huevos al gusto",
+  "type": "Desayunos y comida",
+  "tags": [
+   "huevos",
+   "desayuno"
+  ],
+  "description": "Dos huevos revueltos, estrellados o a la mexicana, con frijoles.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Huevos_%C3%A0_la_Mexicana._%286571912625%29.jpg/1280px-Huevos_%C3%A0_la_Mexicana._%286571912625%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Connie Ma from United States of America / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "ensalada-pollo",
+  "title": "Ensalada con pollo",
+  "type": "Desayunos y comida",
+  "tags": [
+   "ensalada",
+   "lunch"
+  ],
+  "description": "Lechugas, pollo a la plancha, jitomate y aderezo de la casa.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Chicken_Cobb_Salad_-_PINSTACK_Plano_%282015-04-10_19.42.14_by_Nan_Palmero%29.jpg/1280px-Chicken_Cobb_Salad_-_PINSTACK_Plano_%282015-04-10_19.42.14_by_Nan_Palmero%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Nan Palmero from San Antonio, TX, USA / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "fruta-yogurt-granola",
+  "title": "Fruta con yogurt y granola",
+  "type": "Desayunos y comida",
+  "tags": [
+   "fruta",
+   "desayuno"
+  ],
+  "description": "Fruta de temporada con yogurt natural, granola y miel.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Yogurt%2C_fruit%2C_granola_bowl_%2834999358091%29.jpg/1280px-Yogurt%2C_fruit%2C_granola_bowl_%2834999358091%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "T.Tseng / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "cafe-grano-250g",
+  "title": "Café en grano de Veracruz · 250 g",
+  "type": "Café para la casa",
+  "tags": [
+   "café",
+   "grano"
+  ],
+  "description": "Café de altura, tueste medio, en grano entero.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Roasted_coffee_beans.jpg/1280px-Roasted_coffee_beans.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "MarkSweep / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "cafe-molido-casa-250g",
+  "title": "Café molido de la casa · 250 g",
+  "type": "Café para la casa",
+  "tags": [
+   "café",
+   "molido"
+  ],
+  "description": "La mezcla de la cafetería, molida para cafetera de goteo.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Coffee_powdered.jpg/1280px-Coffee_powdered.jpg",
+  "credit": "Kulmalukko / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "filtros-cafe-40",
+  "title": "Filtros de papel para café · 40 piezas",
+  "type": "Café para la casa",
+  "tags": [
+   "filtros",
+   "café"
+  ],
+  "description": "Filtros de papel del número 4 para cafetera.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Kaffeefilter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Elke Wetzig (Elya) / Wikimedia Commons / CC BY-SA 3.0"
+ }
+]

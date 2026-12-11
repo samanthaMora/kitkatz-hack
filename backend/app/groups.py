@@ -127,7 +127,7 @@ def _line_text(line: dict) -> str:
 # --- Crear y leer ------------------------------------------------------------------
 
 def clean_address(addr: dict | None) -> dict:
-    addr = addr or {}
+    addr = addr if isinstance(addr, dict) else {}  # un texto suelto se rechaza con 400, no con un error interno
     address = {
         "address1": _clean(addr.get("address1"), 120),
         "address2": _clean(addr.get("address2"), 120),

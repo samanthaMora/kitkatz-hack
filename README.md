@@ -23,9 +23,10 @@ Cobrito es una app web donde quienes viven juntos comparten **una sola lista** c
 ## Pruébalo
 
 - Portada y directorio de tiendas: https://cobrito-mx.netlify.app
-- Tienda de demostración: https://cobrito-mx.netlify.app/t/kitkatz
+- Tiendas de demostración: un súper con 123 productos, https://cobrito-mx.netlify.app/t/kitkatz, y una cafetería con 33, https://cobrito-mx.netlify.app/t/cafe. Son dos tiendas Shopify distintas: la misma casa puede pedir en las dos, y cada tienda guarda su propia lista.
 - El dominio corto es un sitio de Netlify que solo reenvía todo a la API en AWS ([netlify/public/_redirects](netlify/public/_redirects)); la app completa corre en API Gateway + Lambda: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com
-- Se necesita una app bancaria con CoDi. En la tienda de demostración todos los productos cuestan $0.01, así que se puede probar con pagos reales.
+- Se necesita una app bancaria con CoDi. En las tiendas de demostración todos los productos cuestan $0.01, así que se puede probar con pagos reales.
+- Los productos son genéricos, sin marcas. Las fotos vienen de Wikimedia Commons con licencia libre y el crédito de cada autor va en la descripción del producto ([scripts/catalogo_super.json](scripts/catalogo_super.json), [scripts/catalogo_cafe.json](scripts/catalogo_cafe.json)).
 - Para simular a varias personas, abre el link de la casa en otro celular o en una ventana privada y únete con otro nombre.
 
 ## Para la tienda
@@ -90,6 +91,7 @@ scripts/build_layer.sh
 cd infra && cdk deploy
 .venv/bin/python scripts/set_secrets.py   # las llaves se capturan sin mostrarse y se guardan en Secrets Manager
 .venv/bin/python scripts/seed_super.py    # catálogo de súper de demostración, todo a $0.01
+.venv/bin/python scripts/seed_super.py --shop=otra-tienda.myshopify.com --catalogo=cafe   # menú de la cafetería de demostración
 cd cobrito && shopify app deploy
 ```
 

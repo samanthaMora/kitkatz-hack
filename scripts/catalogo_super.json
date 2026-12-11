@@ -219,5 +219,1286 @@
   "description": "Detergente en polvo para ropa blanca y de color. Para lavadora o a mano.",
   "image": "https://upload.wikimedia.org/wikipedia/commons/9/94/Detergent_powder_with_laundry_enzymes.jpg",
   "credit": "Autor en Wikimedia Commons / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "cebolla-blanca-1kg",
+  "title": "Cebolla blanca · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "cebolla",
+   "verdura"
+  ],
+  "description": "Cebolla blanca para guisar, picar en los tacos o asar.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b6/White_onions_drying.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "https://www.flickr.com/photos/calliope/ / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "ajo-cabeza-3",
+  "title": "Ajo · 3 cabezas",
+  "type": "Frutas y verduras",
+  "tags": [
+   "ajo",
+   "verdura"
+  ],
+  "description": "Cabezas de ajo para el sofrito, las salsas y los caldos.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Garlic_bulbs_and_cloves.jpg/1280px-Garlic_bulbs_and_cloves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Ivar Leidus / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "zanahoria-1kg",
+  "title": "Zanahoria · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "zanahoria",
+   "verdura"
+  ],
+  "description": "Zanahoria fresca para caldos, jugos y ensaladas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Carrots_at_Ljubljana_Central_Market.JPG/1280px-Carrots_at_Ljubljana_Central_Market.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "domdomegg / Wikimedia Commons / CC BY 4.0"
+ },
+ {
+  "handle": "chile-serrano-250g",
+  "title": "Chile serrano · 250 g",
+  "type": "Frutas y verduras",
+  "tags": [
+   "chile",
+   "serrano",
+   "salsa"
+  ],
+  "description": "Chile serrano verde para la salsa y el pico de gallo.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Serrano_peppers_at_county_fair.jpg/1280px-Serrano_peppers_at_county_fair.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Eric Polk / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "chile-jalapeno-250g",
+  "title": "Chile jalapeño · 250 g",
+  "type": "Frutas y verduras",
+  "tags": [
+   "chile",
+   "jalapeño"
+  ],
+  "description": "Jalapeño fresco para rajas, salsas o rellenar.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Liat_Portal_for_Foodie_Disorder_-_Jalape%C3%B1o_Peppers.jpg/1280px-Liat_Portal_for_Foodie_Disorder_-_Jalape%C3%B1o_Peppers.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "HaJunkiyada / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "cilantro-manojo",
+  "title": "Cilantro · manojo",
+  "type": "Frutas y verduras",
+  "tags": [
+   "cilantro",
+   "hierbas"
+  ],
+  "description": "Manojo de cilantro fresco para tacos, salsas y caldos.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Bunches_of_coriander_leaves.jpg/1280px-Bunches_of_coriander_leaves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Kpsudeep / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "lechuga-romana",
+  "title": "Lechuga romana · pieza",
+  "type": "Frutas y verduras",
+  "tags": [
+   "lechuga",
+   "ensalada"
+  ],
+  "description": "Lechuga romana para ensaladas, tortas y tostadas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Romaine_lettuce.jpg/1280px-Romaine_lettuce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Rainer Zenz / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "pepino-1kg",
+  "title": "Pepino · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "pepino",
+   "ensalada"
+  ],
+  "description": "Pepino fresco para ensalada, con limón y chile, o agua fresca.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Ryerson_Market_cucumbers_on_sale.jpg/1280px-Ryerson_Market_cucumbers_on_sale.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Jason Zhang / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "nopal-500g",
+  "title": "Nopal · 500 g",
+  "type": "Frutas y verduras",
+  "tags": [
+   "nopal",
+   "verdura"
+  ],
+  "description": "Nopales tiernos, limpios, listos para asar o guisar.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Nopales_at_OC_Fair.jpg/1280px-Nopales_at_OC_Fair.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Eric Polk / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "tomate-verde-1kg",
+  "title": "Tomate verde · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "tomatillo",
+   "salsa verde"
+  ],
+  "description": "Tomate verde de cáscara para la salsa verde y las enchiladas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Physalis_philadelphica_-_Tomatillo_-_Fruits.jpg/1280px-Physalis_philadelphica_-_Tomatillo_-_Fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Genet (Diskussion) / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "elote-3",
+  "title": "Elote · 3 piezas",
+  "type": "Frutas y verduras",
+  "tags": [
+   "elote",
+   "maíz"
+  ],
+  "description": "Elotes tiernos para hervir, asar o desgranar.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Liat_Portal_for_Foodie_Disorder_-_Fresh_Corn_on_the_Cob.jpg/1280px-Liat_Portal_for_Foodie_Disorder_-_Fresh_Corn_on_the_Cob.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "HaJunkiyada / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "brocoli-pieza",
+  "title": "Brócoli · pieza",
+  "type": "Frutas y verduras",
+  "tags": [
+   "brócoli",
+   "verdura"
+  ],
+  "description": "Brócoli fresco para vapor, cremas y guarniciones.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Liat_Portal_for_Foodie_Disorder_-_Fresh_Broccoli.jpg/1280px-Liat_Portal_for_Foodie_Disorder_-_Fresh_Broccoli.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "HaJunkiyada / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "espinaca-manojo",
+  "title": "Espinaca · manojo",
+  "type": "Frutas y verduras",
+  "tags": [
+   "espinaca",
+   "verdura"
+  ],
+  "description": "Espinaca fresca para ensaladas, licuados y guisados.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Spinach_leaves.jpg/1280px-Spinach_leaves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Nillerdk / Wikimedia Commons / CC BY 3.0"
+ },
+ {
+  "handle": "pimiento-morron-3",
+  "title": "Pimiento morrón · 3 piezas",
+  "type": "Frutas y verduras",
+  "tags": [
+   "pimiento",
+   "verdura"
+  ],
+  "description": "Pimientos de colores para fajitas, ensaladas y rellenos.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Red_bell_pepper.jpg/1280px-Red_bell_pepper.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "AntanO / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "chayote-1kg",
+  "title": "Chayote · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "chayote",
+   "verdura"
+  ],
+  "description": "Chayote sin espinas para caldos y verduras al vapor.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Sechium_edule_dsc07767.jpg/1280px-Sechium_edule_dsc07767.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "autor en Wikimedia Commons / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "champinones-400g",
+  "title": "Champiñones · 400 g",
+  "type": "Frutas y verduras",
+  "tags": [
+   "champiñones",
+   "hongos"
+  ],
+  "description": "Champiñones frescos para quesadillas, pastas y guisados.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Agaricus_bisporus_mushroom.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Мыць Денис / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "camote-1kg",
+  "title": "Camote · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "camote"
+  ],
+  "description": "Camote para hornear, en dulce o en puré.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Ipomoea_batatas_006.JPG/1280px-Ipomoea_batatas_006.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Llez / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "naranja-2kg",
+  "title": "Naranja para jugo · 2 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "naranja",
+   "jugo",
+   "fruta",
+   "desayuno"
+  ],
+  "description": "Naranja jugosa para el jugo de la mañana.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Oranges_-_whole-halved-segment.jpg/1280px-Oranges_-_whole-halved-segment.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Ivar Leidus / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "papaya-pieza",
+  "title": "Papaya · pieza",
+  "type": "Frutas y verduras",
+  "tags": [
+   "papaya",
+   "fruta",
+   "desayuno"
+  ],
+  "description": "Papaya maradol madura para el desayuno.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Papaya_-_longitudinal_section_close-up_view.jpg/1280px-Papaya_-_longitudinal_section_close-up_view.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Ivar Leidus / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "pina-pieza",
+  "title": "Piña · pieza",
+  "type": "Frutas y verduras",
+  "tags": [
+   "piña",
+   "fruta"
+  ],
+  "description": "Piña miel para comer en rebanadas, en agua o al pastor.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/AnanasComosusOnPlant.jpg/1280px-AnanasComosusOnPlant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Markus Leupold-Löwenthal / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "sandia-pieza",
+  "title": "Sandía · pieza",
+  "type": "Frutas y verduras",
+  "tags": [
+   "sandía",
+   "fruta"
+  ],
+  "description": "Sandía dulce y fresca para compartir.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/%D8%A7%D9%84%D8%A8%D8%B7%D9%8A%D8%AE_%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%B1.JPG/1280px-%D8%A7%D9%84%D8%A8%D8%B7%D9%8A%D8%AE_%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%B1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "فارس البلغم / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "mango-ataulfo-1kg",
+  "title": "Mango ataulfo · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "mango",
+   "fruta"
+  ],
+  "description": "Mango ataulfo dulce y sin hebra.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Perhentian_Islands%2C_Yellow_mangoes%2C_Malaysia.jpg/1280px-Perhentian_Islands%2C_Yellow_mangoes%2C_Malaysia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Vyacheslav Argenberg / Wikimedia Commons / CC BY 4.0"
+ },
+ {
+  "handle": "uva-verde-500g",
+  "title": "Uva sin semilla · 500 g",
+  "type": "Frutas y verduras",
+  "tags": [
+   "uva",
+   "fruta"
+  ],
+  "description": "Uva verde sin semilla para el lunch o la botana.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Solaris_grapes_in_Chateaux_Luna_vineyard_24.jpg/1280px-Solaris_grapes_in_Chateaux_Luna_vineyard_24.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "W.carter / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "fresa-500g",
+  "title": "Fresa · 500 g",
+  "type": "Frutas y verduras",
+  "tags": [
+   "fresa",
+   "fruta"
+  ],
+  "description": "Fresas frescas para comer con crema o en licuado.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Garden_strawberry_%28Fragaria_%C3%97_ananassa%29_halved.jpg/1280px-Garden_strawberry_%28Fragaria_%C3%97_ananassa%29_halved.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Ivar Leidus / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "guayaba-1kg",
+  "title": "Guayaba · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "guayaba",
+   "fruta"
+  ],
+  "description": "Guayaba aromática para comer, en agua o en ponche.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Goiaba_vermelha.jpg/1280px-Goiaba_vermelha.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Rodrigo.Argenton / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "pera-1kg",
+  "title": "Pera · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "pera",
+   "fruta"
+  ],
+  "description": "Pera jugosa para el lunch y el postre.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Four_pears.jpg/1280px-Four_pears.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Rhododendrites / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "toronja-1kg",
+  "title": "Toronja · 1 kg",
+  "type": "Frutas y verduras",
+  "tags": [
+   "toronja",
+   "fruta"
+  ],
+  "description": "Toronja roja para jugo o en gajos.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Citrus_paradisi_%28Grapefruit%2C_pink%29_white_bg.jpg/1280px-Citrus_paradisi_%28Grapefruit%2C_pink%29_white_bg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Citrus_paradisi_(Grapefruit,_pink).jpg: א (Aleph) derivative work: — r / Wikimedia Commons / CC BY-SA 2.5"
+ },
+ {
+  "handle": "yogurt-natural-1kg",
+  "title": "Yogurt natural · 1 kg",
+  "type": "Lácteos y huevo",
+  "tags": [
+   "yogurt",
+   "desayuno"
+  ],
+  "description": "Yogurt natural sin azúcar para fruta, granola o aderezos.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Joghurt.jpg/1280px-Joghurt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "No machine-readable author provided. Rainer Zenz assumed (based on cop / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "queso-panela-400g",
+  "title": "Queso panela · 400 g",
+  "type": "Lácteos y huevo",
+  "tags": [
+   "queso",
+   "panela"
+  ],
+  "description": "Queso panela fresco para asar, ensaladas y antojitos.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/WikiCheese_-_Queso_Panela_01.jpg/1280px-WikiCheese_-_Queso_Panela_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Pyb / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "queso-oaxaca-400g",
+  "title": "Queso Oaxaca · 400 g",
+  "type": "Lácteos y huevo",
+  "tags": [
+   "queso",
+   "quesillo",
+   "quesadillas"
+  ],
+  "description": "Quesillo para deshebrar: quesadillas, tlayudas y molletes.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/d/d3/01_Queso_Mexicano_Oaxaca.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Javier Lastras / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "queso-manchego-rebanado",
+  "title": "Queso manchego rebanado · 400 g",
+  "type": "Lácteos y huevo",
+  "tags": [
+   "queso",
+   "sándwich"
+  ],
+  "description": "Queso tipo manchego en rebanadas para sándwiches y sincronizadas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/White_cheddar_cheese_sliced_CNE.jpg/1280px-White_cheddar_cheese_sliced_CNE.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "CNEcija12345 / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "crema-acida-450ml",
+  "title": "Crema ácida · 450 ml",
+  "type": "Lácteos y huevo",
+  "tags": [
+   "crema"
+  ],
+  "description": "Crema para las enchiladas, los tacos dorados y las fresas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Sour_Cream.jpg/1280px-Sour_Cream.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "jules / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "mantequilla-barra-90g",
+  "title": "Mantequilla · barra de 90 g",
+  "type": "Lácteos y huevo",
+  "tags": [
+   "mantequilla",
+   "desayuno"
+  ],
+  "description": "Mantequilla sin sal para el pan, los hot cakes y repostería.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/2023_Mas%C5%82o_w_maselniczce.jpg/1280px-2023_Mas%C5%82o_w_maselniczce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Jacek Halicki / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "huevo-30",
+  "title": "Huevo · cartera de 30",
+  "type": "Lácteos y huevo",
+  "tags": [
+   "huevo",
+   "desayuno",
+   "proteína"
+  ],
+  "description": "Cartera de 30 huevos para la semana completa.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Eggs_1.jpg/1280px-Eggs_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Kondah / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "pechuga-pollo-1kg",
+  "title": "Pechuga de pollo · 1 kg",
+  "type": "Carnes y pescados",
+  "tags": [
+   "pollo",
+   "pechuga",
+   "proteína"
+  ],
+  "description": "Pechuga de pollo sin hueso para asar, empanizar o deshebrar.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Raw_chicken_slices.jpg/1280px-Raw_chicken_slices.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "kakyusei / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "pierna-muslo-pollo-1kg",
+  "title": "Pierna y muslo de pollo · 1 kg",
+  "type": "Carnes y pescados",
+  "tags": [
+   "pollo",
+   "proteína"
+  ],
+  "description": "Pierna con muslo para caldo, mole o al horno.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/HK_food_raw_chicken_legs_February_2020_SS2_01.jpg/1280px-HK_food_raw_chicken_legs_February_2020_SS2_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Mahea Poonam / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "carne-molida-res-500g",
+  "title": "Carne molida de res · 500 g",
+  "type": "Carnes y pescados",
+  "tags": [
+   "res",
+   "carne molida"
+  ],
+  "description": "Molida de res para picadillo, albóndigas y hamburguesas.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/6/65/Hakket-oksekoed.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Gajda-13 at Danish Wikipedia / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "bistec-res-500g",
+  "title": "Bistec de res · 500 g",
+  "type": "Carnes y pescados",
+  "tags": [
+   "res",
+   "bistec"
+  ],
+  "description": "Bistec delgado para asar, encebollar o en tacos.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Raw_beef_steak%2C_2011.jpg/1280px-Raw_beef_steak%2C_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Jellaluna / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "chuleta-cerdo-500g",
+  "title": "Chuleta de cerdo · 500 g",
+  "type": "Carnes y pescados",
+  "tags": [
+   "cerdo",
+   "chuleta"
+  ],
+  "description": "Chuleta natural de cerdo para asar o en salsa.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Chef_holding_a_wooden_board_with_two_raw_seasoned_pork_chops.jpg/1280px-Chef_holding_a_wooden_board_with_two_raw_seasoned_pork_chops.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Shixart1985 / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "chorizo-250g",
+  "title": "Chorizo · 250 g",
+  "type": "Carnes y pescados",
+  "tags": [
+   "chorizo",
+   "desayuno"
+  ],
+  "description": "Chorizo para el huevo, las papas y los frijoles charros.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Chorizo_sausage.JPG/1280px-Chorizo_sausage.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Jaydoo / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "jamon-pavo-250g",
+  "title": "Jamón de pavo · 250 g",
+  "type": "Carnes y pescados",
+  "tags": [
+   "jamón",
+   "sándwich",
+   "lunch"
+  ],
+  "description": "Jamón de pavo rebanado para sándwiches y el lunch.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Glazed_and_sliced_ham.jpg/1280px-Glazed_and_sliced_ham.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Michael Coté from Austin, Texas, Texas / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "salchicha-500g",
+  "title": "Salchichas · 500 g",
+  "type": "Carnes y pescados",
+  "tags": [
+   "salchicha",
+   "hot dog"
+  ],
+  "description": "Salchichas para hot dogs, con huevo o a la mexicana.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Hot_dog_with_two_sausages%2C_2025-11-29.jpg/1280px-Hot_dog_with_two_sausages%2C_2025-11-29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Hekatlys / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "tocino-250g",
+  "title": "Tocino · 250 g",
+  "type": "Carnes y pescados",
+  "tags": [
+   "tocino",
+   "desayuno"
+  ],
+  "description": "Tocino ahumado en rebanadas para el desayuno.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Close-up_of_the_piled_slices_of_raw_bacon.jpg/1280px-Close-up_of_the_piled_slices_of_raw_bacon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Shixart1985 / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "filete-pescado-500g",
+  "title": "Filete de pescado · 500 g",
+  "type": "Carnes y pescados",
+  "tags": [
+   "pescado",
+   "tilapia"
+  ],
+  "description": "Filete blanco de tilapia para empanizar, al mojo o a la plancha.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Liat_Portal_for_Foodie_Disorder_-_Raw_Tilapia_Prepared_for_Baking.jpg/1280px-Liat_Portal_for_Foodie_Disorder_-_Raw_Tilapia_Prepared_for_Baking.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "HaJunkiyada / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "atun-lata",
+  "title": "Atún en agua · lata",
+  "type": "Carnes y pescados",
+  "tags": [
+   "atún",
+   "lata",
+   "despensa"
+  ],
+  "description": "Atún en agua para ensaladas, tostadas y sándwiches.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Lata_de_at%C3%BAn-Albo.jpg/1280px-Lata_de_at%C3%BAn-Albo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Tamorlan / Wikimedia Commons / CC BY 3.0"
+ },
+ {
+  "handle": "sardina-lata",
+  "title": "Sardinas en tomate · lata",
+  "type": "Carnes y pescados",
+  "tags": [
+   "sardina",
+   "lata",
+   "despensa"
+  ],
+  "description": "Sardinas en salsa de tomate, listas para servir.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/2006_sardines_can_open.jpg/1280px-2006_sardines_can_open.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Rl / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "tortillas-harina-10",
+  "title": "Tortillas de harina · 10 piezas",
+  "type": "Tortillería y panadería",
+  "tags": [
+   "tortillas",
+   "harina"
+  ],
+  "description": "Tortillas de harina de trigo para burritos y quesadillas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Stacks_of_corn_tortillas_and_flour_tortillas_and_a_large_flour_tortilla%2C_top_view.jpg/1280px-Stacks_of_corn_tortillas_and_flour_tortillas_and_a_large_flour_tortilla%2C_top_view.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Vigilantcosmicpenguin / Wikimedia Commons / CC BY 4.0"
+ },
+ {
+  "handle": "bolillo-4",
+  "title": "Bolillo · 4 piezas",
+  "type": "Tortillería y panadería",
+  "tags": [
+   "pan",
+   "bolillo",
+   "tortas"
+  ],
+  "description": "Bolillo del día para tortas y molletes.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Bolillo_en_la_mesa.jpg/1280px-Bolillo_en_la_mesa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Koffermejia / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "conchas-4",
+  "title": "Conchas · 4 piezas",
+  "type": "Tortillería y panadería",
+  "tags": [
+   "pan dulce",
+   "concha",
+   "desayuno"
+  ],
+  "description": "Pan dulce: conchas de vainilla y chocolate para el café.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Concha_%28pan_dulce_mexicano%29_02.JPG/1280px-Concha_%28pan_dulce_mexicano%29_02.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "ProtoplasmaKid / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "tostadas-paquete",
+  "title": "Tostadas · paquete",
+  "type": "Tortillería y panadería",
+  "tags": [
+   "tostadas",
+   "maíz"
+  ],
+  "description": "Tostadas de maíz horneadas para tinga, ceviche o frijoles.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/11/Tostadas_de_Ceviche.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "SoyMujer / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "totopos-paquete",
+  "title": "Totopos · paquete",
+  "type": "Tortillería y panadería",
+  "tags": [
+   "totopos",
+   "chilaquiles"
+  ],
+  "description": "Totopos de maíz para chilaquiles, guacamole y botana.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Tortilla_chips_and_queso.jpg/1280px-Tortilla_chips_and_queso.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Kurt Kaiser / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "pan-integral",
+  "title": "Pan integral · paquete",
+  "type": "Tortillería y panadería",
+  "tags": [
+   "pan",
+   "integral",
+   "sándwich"
+  ],
+  "description": "Pan de caja integral para sándwiches y pan tostado.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Vegan_no-knead_whole_wheat_bread_loaf%2C_sliced%2C_September_2010.jpg/1280px-Vegan_no-knead_whole_wheat_bread_loaf%2C_sliced%2C_September_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Veganbaking.net / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "aceite-vegetal-1l",
+  "title": "Aceite vegetal · 1 L",
+  "type": "Abarrotes",
+  "tags": [
+   "aceite",
+   "despensa"
+  ],
+  "description": "Aceite vegetal para freír y cocinar todos los días.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Butter_and_Oil_-_NCI_Visuals_Online.jpg/1280px-Butter_and_Oil_-_NCI_Visuals_Online.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Bill Branson (photographer) / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "sal-1kg",
+  "title": "Sal de mesa · 1 kg",
+  "type": "Abarrotes",
+  "tags": [
+   "sal",
+   "despensa"
+  ],
+  "description": "Sal refinada yodada para la cocina y la mesa.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Salt_shaker_on_white_background.jpg/1280px-Salt_shaker_on_white_background.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Dubravko Sorić SoraZG on Flickr / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "harina-trigo-1kg",
+  "title": "Harina de trigo · 1 kg",
+  "type": "Abarrotes",
+  "tags": [
+   "harina",
+   "repostería"
+  ],
+  "description": "Harina de trigo para hot cakes, pasteles y tortillas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/All-Purpose_Flour_%284107895947%29.jpg/1280px-All-Purpose_Flour_%284107895947%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Veganbaking.net from USA / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "harina-maiz-1kg",
+  "title": "Harina de maíz nixtamalizado · 1 kg",
+  "type": "Abarrotes",
+  "tags": [
+   "harina",
+   "maíz",
+   "masa"
+  ],
+  "description": "Harina de maíz para tortillas, sopes, gorditas y tamales.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/1/10/Masa_de_ma%C3%ADz_hecha_en_metate%2C_San_Juan_Achiutla%2C_Oaxaca%2C_M%C3%A9xico.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Eduardo Ruiz Mondragón / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "pasta-espagueti-200g",
+  "title": "Espagueti · 200 g",
+  "type": "Abarrotes",
+  "tags": [
+   "pasta",
+   "sopa"
+  ],
+  "description": "Pasta de sémola para espagueti rojo, verde o a la crema.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Spaghetti_measure_macro.jpg/1280px-Spaghetti_measure_macro.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Bodhi Peace / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "lenteja-500g",
+  "title": "Lenteja · 500 g",
+  "type": "Abarrotes",
+  "tags": [
+   "lentejas",
+   "legumbres"
+  ],
+  "description": "Lentejas para sopa con plátano macho o tocino.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/3_types_of_lentil.jpg/1280px-3_types_of_lentil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "User:Justinc / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "frijol-pinto-1kg",
+  "title": "Frijol pinto · 1 kg",
+  "type": "Abarrotes",
+  "tags": [
+   "frijol",
+   "legumbres"
+  ],
+  "description": "Frijol pinto para la olla, refritos o charros.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Pinto_Beans_Seeds.jpg/1280px-Pinto_Beans_Seeds.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Sanjay Acharya / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "frijoles-refritos-lata",
+  "title": "Frijoles refritos · lata",
+  "type": "Abarrotes",
+  "tags": [
+   "frijol",
+   "lata"
+  ],
+  "description": "Frijoles refritos listos para calentar y servir.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Frijoles_refritos.jpg/1280px-Frijoles_refritos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Karyn Christner / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "garbanzo-500g",
+  "title": "Garbanzo · 500 g",
+  "type": "Abarrotes",
+  "tags": [
+   "garbanzo",
+   "legumbres"
+  ],
+  "description": "Garbanzo seco para caldos, ensaladas y hummus.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Ordinary_chickpeas_in_a_ceramic_bowl.jpg/1280px-Ordinary_chickpeas_in_a_ceramic_bowl.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "AlixSaz / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "avena-400g",
+  "title": "Avena en hojuelas · 400 g",
+  "type": "Abarrotes",
+  "tags": [
+   "avena",
+   "desayuno"
+  ],
+  "description": "Hojuelas de avena para licuados, atole y galletas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Rolled_oats_2.jpg/1280px-Rolled_oats_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Yonygg / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "cereal-maiz-500g",
+  "title": "Cereal de hojuelas de maíz · 500 g",
+  "type": "Abarrotes",
+  "tags": [
+   "cereal",
+   "desayuno"
+  ],
+  "description": "Hojuelas de maíz tostadas para el desayuno con leche.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Liat_Portal_for_Foodie_Disorder_-_Cornflakes_with_Milk.jpg/1280px-Liat_Portal_for_Foodie_Disorder_-_Cornflakes_with_Milk.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "HaJunkiyada / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "miel-300g",
+  "title": "Miel de abeja · 300 g",
+  "type": "Abarrotes",
+  "tags": [
+   "miel",
+   "desayuno"
+  ],
+  "description": "Miel de abeja pura para el té, el pan y los hot cakes.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Homemade_White_Bread_with_Honey_%285076899884%29_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "TheCulinaryGeek from Chicago, USA / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "mermelada-fresa",
+  "title": "Mermelada de fresa · 270 g",
+  "type": "Abarrotes",
+  "tags": [
+   "mermelada",
+   "desayuno"
+  ],
+  "description": "Mermelada de fresa para el pan tostado y los postres.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Jam_created_from_gelling_sugar.jpg/1280px-Jam_created_from_gelling_sugar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Chris Bohn from Gainesville, FL, USA / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "mayonesa-390g",
+  "title": "Mayonesa · 390 g",
+  "type": "Abarrotes",
+  "tags": [
+   "mayonesa",
+   "aderezo"
+  ],
+  "description": "Mayonesa con limón para tortas, elotes y ensaladas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Mayonnaise_%281%29.jpg/1280px-Mayonnaise_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "jules / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "catsup-400g",
+  "title": "Cátsup · 400 g",
+  "type": "Abarrotes",
+  "tags": [
+   "cátsup",
+   "aderezo"
+  ],
+  "description": "Salsa de tomate cátsup para papas, hamburguesas y hot dogs.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Ketchup_bottle%2C_Bistro_Burger%2C_Montparnasse%2C_Paris_001.jpg/1280px-Ketchup_bottle%2C_Bistro_Burger%2C_Montparnasse%2C_Paris_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Guilhem Vellut from Paris, France / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "salsa-picante-150ml",
+  "title": "Salsa picante · 150 ml",
+  "type": "Abarrotes",
+  "tags": [
+   "salsa",
+   "picante",
+   "botana"
+  ],
+  "description": "Salsa picante de botella para la botana, la fruta y los mariscos.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Molcajete_con_salsa_roja_mexicana_-_3.jpg/1280px-Molcajete_con_salsa_roja_mexicana_-_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "ProtoplasmaKid / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "jalapenos-lata",
+  "title": "Chiles jalapeños en escabeche · lata",
+  "type": "Abarrotes",
+  "tags": [
+   "chiles",
+   "lata"
+  ],
+  "description": "Rajas de jalapeño en escabeche con zanahoria.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Pickle_peppers.jpg/1280px-Pickle_peppers.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "cjmartin / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "chipotles-lata",
+  "title": "Chiles chipotles adobados · lata",
+  "type": "Abarrotes",
+  "tags": [
+   "chipotle",
+   "lata"
+  ],
+  "description": "Chipotles en adobo para tingas, albóndigas y cremas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Chipotlesenadobo.jpg/1280px-Chipotlesenadobo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Badagnani / Wikimedia Commons / CC BY 3.0"
+ },
+ {
+  "handle": "pure-tomate",
+  "title": "Puré de tomate · 210 g",
+  "type": "Abarrotes",
+  "tags": [
+   "tomate",
+   "puré"
+  ],
+  "description": "Puré de tomate condimentado para sopas y guisados.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/9/94/Tomato_passata.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Tabby / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "elote-lata",
+  "title": "Granos de elote · lata",
+  "type": "Abarrotes",
+  "tags": [
+   "elote",
+   "lata"
+  ],
+  "description": "Elote amarillo en grano para esquites, ensaladas y arroz.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Canned_corn.jpg/1280px-Canned_corn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Gwen / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "consome-pollo",
+  "title": "Consomé de pollo en polvo · 225 g",
+  "type": "Abarrotes",
+  "tags": [
+   "consomé",
+   "sazonador"
+  ],
+  "description": "Sazonador de pollo para arroz, sopas y guisados.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Granulated_chicken_bouillon_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Anna Frodesiak / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "canela-rajas",
+  "title": "Canela en raja · 50 g",
+  "type": "Abarrotes",
+  "tags": [
+   "canela",
+   "especias"
+  ],
+  "description": "Canela en raja para el café de olla, el arroz con leche y el atole.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Gewuerze_004_2024_08_10.jpg/1280px-Gewuerze_004_2024_08_10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Friedrich Haag / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "pimienta-negra",
+  "title": "Pimienta negra molida · 50 g",
+  "type": "Abarrotes",
+  "tags": [
+   "pimienta",
+   "especias"
+  ],
+  "description": "Pimienta negra molida para sazonar.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Ground_black_pepper.jpg/1280px-Ground_black_pepper.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Eliška Jindříšková / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "oregano-seco",
+  "title": "Orégano seco · 20 g",
+  "type": "Abarrotes",
+  "tags": [
+   "orégano",
+   "especias"
+  ],
+  "description": "Orégano seco para el pozole, el menudo y las salsas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Dried_oregano_-_%CE%BE%CE%B5%CF%81%CE%AE_%CF%81%CE%AF%CE%B3%CE%B1%CE%BD%CE%B7.jpg/1280px-Dried_oregano_-_%CE%BE%CE%B5%CF%81%CE%AE_%CF%81%CE%AF%CE%B3%CE%B1%CE%BD%CE%B7.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Ανώνυμος Βικιπαιδιστής / Wikimedia Commons / CC BY 3.0"
+ },
+ {
+  "handle": "gelatina-polvo",
+  "title": "Gelatina en polvo · sobre",
+  "type": "Abarrotes",
+  "tags": [
+   "gelatina",
+   "postre"
+  ],
+  "description": "Gelatina de sabor para preparar con agua o con leche.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Panna_Cotta_with_cream_and_garnish.jpg/1280px-Panna_Cotta_with_cream_and_garnish.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "hiro / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "cacahuate-200g",
+  "title": "Cacahuates salados · 200 g",
+  "type": "Botanas y dulces",
+  "tags": [
+   "cacahuate",
+   "botana"
+  ],
+  "description": "Cacahuates tostados con sal para la botana.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Honey_roasted_peanuts.JPG/1280px-Honey_roasted_peanuts.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Glane23 / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "maiz-palomero-500g",
+  "title": "Maíz palomero · 500 g",
+  "type": "Botanas y dulces",
+  "tags": [
+   "palomitas",
+   "botana"
+  ],
+  "description": "Maíz para hacer palomitas en casa.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Popcorn_6.jpg/1280px-Popcorn_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Deavmi / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "refresco-cola-2l",
+  "title": "Refresco de cola · 2 L",
+  "type": "Bebidas",
+  "tags": [
+   "refresco",
+   "cola"
+  ],
+  "description": "Refresco de cola para la comida y las reuniones.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Glass_cola.jpg/1280px-Glass_cola.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "pic_p_ter / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "agua-mineral-1-5l",
+  "title": "Agua mineral · 1.5 L",
+  "type": "Bebidas",
+  "tags": [
+   "agua mineral"
+  ],
+  "description": "Agua mineral con gas para preparar bebidas o tomar sola.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Sparkling_Water_with_Mint_in_Glass_Cup.jpg/1280px-Sparkling_Water_with_Mint_in_Glass_Cup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Tony Webster / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "jugo-naranja-1l",
+  "title": "Jugo de naranja · 1 L",
+  "type": "Bebidas",
+  "tags": [
+   "jugo",
+   "desayuno"
+  ],
+  "description": "Jugo de naranja para el desayuno.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Orange_juice_1_edit1.jpg/1280px-Orange_juice_1_edit1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Agency of the United States Department of Agriculture Edited Version b / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "garrafon-agua-20l",
+  "title": "Garrafón de agua · 20 L",
+  "type": "Bebidas",
+  "tags": [
+   "agua",
+   "garrafón"
+  ],
+  "description": "Garrafón de agua purificada de 20 litros.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Refilling_18L_water_jug_bottled_water_5219.JPG/1280px-Refilling_18L_water_jug_bottled_water_5219.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Myke2020 / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "te-manzanilla-25",
+  "title": "Té de manzanilla · 25 sobres",
+  "type": "Bebidas",
+  "tags": [
+   "té",
+   "manzanilla"
+  ],
+  "description": "Té de manzanilla en sobres para después de comer.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Chamomile_%2814561518539%29.jpg/1280px-Chamomile_%2814561518539%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "YuJeen from Riga, Latvia / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "cafe-soluble-100g",
+  "title": "Café soluble · 100 g",
+  "type": "Bebidas",
+  "tags": [
+   "café",
+   "desayuno"
+  ],
+  "description": "Café soluble para preparar al instante.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Instant_coffee.jpg/1280px-Instant_coffee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Editor at Large / Wikimedia Commons / CC BY-SA 2.5"
+ },
+ {
+  "handle": "flor-jamaica-100g",
+  "title": "Flor de jamaica · 100 g",
+  "type": "Bebidas",
+  "tags": [
+   "jamaica",
+   "agua fresca"
+  ],
+  "description": "Flor de jamaica seca para agua fresca.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Dried_roselle_%2820241105%29.jpg/1280px-Dried_roselle_%2820241105%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Fumikas Sagisavas / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "chocolate-polvo-400g",
+  "title": "Chocolate en polvo · 400 g",
+  "type": "Bebidas",
+  "tags": [
+   "chocolate",
+   "desayuno"
+  ],
+  "description": "Chocolate en polvo para la leche de la mañana.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Cocoa_powder.jpg/1280px-Cocoa_powder.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "blair / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "papas-fritas",
+  "title": "Papas fritas · bolsa",
+  "type": "Botanas y dulces",
+  "tags": [
+   "papas",
+   "botana"
+  ],
+  "description": "Papas fritas con sal para la botana.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Potato-Chips.jpg/1280px-Potato-Chips.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Evan-Amos for those who dont know, this guy wrote this / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "galletas-chocolate",
+  "title": "Galletas con chispas de chocolate",
+  "type": "Botanas y dulces",
+  "tags": [
+   "galletas",
+   "postre"
+  ],
+  "description": "Galletas con chispas de chocolate para el antojo.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Choc-Chip-Cookie.jpg/1280px-Choc-Chip-Cookie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Evan-Amos / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "chocolate-barra",
+  "title": "Chocolate con leche · barra",
+  "type": "Botanas y dulces",
+  "tags": [
+   "chocolate",
+   "dulce"
+  ],
+  "description": "Barra de chocolate con leche.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Hershey-bar-open.JPG/1280px-Hershey-bar-open.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Evan-Amos / Wikimedia Commons / Public domain"
+ },
+ {
+  "handle": "gomitas-200g",
+  "title": "Gomitas · 200 g",
+  "type": "Botanas y dulces",
+  "tags": [
+   "gomitas",
+   "dulce"
+  ],
+  "description": "Gomitas de sabores frutales.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Shameless_Snacks_gummy_bears.jpg/1280px-Shameless_Snacks_gummy_bears.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Mx. Granger / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "helado-vainilla-1l",
+  "title": "Helado de vainilla · 1 L",
+  "type": "Botanas y dulces",
+  "tags": [
+   "helado",
+   "postre"
+  ],
+  "description": "Helado de vainilla para el postre.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Vanilla_bean_ice_cream_%283086700978%29.jpg/1280px-Vanilla_bean_ice_cream_%283086700978%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "a.pasquier from bellingham, washington / Wikimedia Commons / CC BY-SA 2.0"
+ },
+ {
+  "handle": "jabon-trastes-750ml",
+  "title": "Jabón líquido para trastes · 750 ml",
+  "type": "Limpieza y hogar",
+  "tags": [
+   "jabón",
+   "trastes",
+   "limpieza"
+  ],
+  "description": "Lavatrastes líquido arrancagrasa.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Afwasmiddel_Una_Aldi.JPG/1280px-Afwasmiddel_Una_Aldi.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Onderwijsgek / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "limpiador-multiusos-1l",
+  "title": "Limpiador multiusos · 1 L",
+  "type": "Limpieza y hogar",
+  "tags": [
+   "limpiador",
+   "limpieza"
+  ],
+  "description": "Limpiador líquido para pisos y superficies.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Window_cleaner_and_an_empty_spray_bottle.jpg/1280px-Window_cleaner_and_an_empty_spray_bottle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Corn cheese / Wikimedia Commons / CC BY 4.0"
+ },
+ {
+  "handle": "servilletas-250",
+  "title": "Servilletas · 250 piezas",
+  "type": "Limpieza y hogar",
+  "tags": [
+   "servilletas"
+  ],
+  "description": "Servilletas de papel para la mesa.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Table_utensils_wrapped_in_a_paper_napkin_2.jpg/1280px-Table_utensils_wrapped_in_a_paper_napkin_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Ser Amantio di Nicolao / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "toallas-papel-2",
+  "title": "Toallas de papel · 2 rollos",
+  "type": "Limpieza y hogar",
+  "tags": [
+   "toallas de papel",
+   "cocina"
+  ],
+  "description": "Toallas de cocina absorbentes.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Roll_of_Paper_Towels.jpg/1280px-Roll_of_Paper_Towels.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "MrBeastRapper / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "pilas-aa-4",
+  "title": "Pilas AA · 4 piezas",
+  "type": "Limpieza y hogar",
+  "tags": [
+   "pilas",
+   "baterías"
+  ],
+  "description": "Pilas alcalinas AA para controles y juguetes.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/AA_Batteries_%2851825378856%29.jpg/1280px-AA_Batteries_%2851825378856%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "ajay_suresh / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "velas-4",
+  "title": "Velas · 4 piezas",
+  "type": "Limpieza y hogar",
+  "tags": [
+   "velas"
+  ],
+  "description": "Velas blancas para cuando se va la luz.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Candle_light_projected_through_a_glass_orb.jpg/1280px-Candle_light_projected_through_a_glass_orb.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "W.carter / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "cerillos-caja",
+  "title": "Cerillos · caja",
+  "type": "Limpieza y hogar",
+  "tags": [
+   "cerillos"
+  ],
+  "description": "Caja de cerillos de madera.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Match_and_match_labels%2C_100_years_ago.jpg/1280px-Match_and_match_labels%2C_100_years_ago.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Takkk / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "jabon-tocador-3",
+  "title": "Jabón de tocador · 3 piezas",
+  "type": "Cuidado personal",
+  "tags": [
+   "jabón",
+   "baño"
+  ],
+  "description": "Jabón en barra para manos y cuerpo.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Handmade_soap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": "Malene Thyssen / Wikimedia Commons / CC BY 2.5"
+ },
+ {
+  "handle": "pasta-dental-100ml",
+  "title": "Pasta dental · 100 ml",
+  "type": "Cuidado personal",
+  "tags": [
+   "pasta de dientes",
+   "baño"
+  ],
+  "description": "Pasta dental con flúor, protección anticaries.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Vitis_Dentaid_toothpaste_tube%2C_Hillegersberg%2C_Rotterdam_%282021%29_02.jpg/1280px-Vitis_Dentaid_toothpaste_tube%2C_Hillegersberg%2C_Rotterdam_%282021%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA  / Wikimedia Commons / CC BY-SA 4.0"
+ },
+ {
+  "handle": "cepillo-dental-2",
+  "title": "Cepillo dental · 2 piezas",
+  "type": "Cuidado personal",
+  "tags": [
+   "cepillo de dientes",
+   "baño"
+  ],
+  "description": "Cepillos dentales de cerdas medianas.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Toothpasteonbrush.jpg/1280px-Toothpasteonbrush.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Thegreenj / Wikimedia Commons / CC BY-SA 3.0"
+ },
+ {
+  "handle": "rastrillos-3",
+  "title": "Rastrillos desechables · 3 piezas",
+  "type": "Cuidado personal",
+  "tags": [
+   "rastrillo"
+  ],
+  "description": "Rastrillos desechables de doble hoja.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Bic_razor.jpg/1280px-Bic_razor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Mx. Granger / Wikimedia Commons / CC0"
+ },
+ {
+  "handle": "panales-etapa-4",
+  "title": "Pañales etapa 4 · 40 piezas",
+  "type": "Cuidado personal",
+  "tags": [
+   "pañales",
+   "bebé"
+  ],
+  "description": "Pañales desechables para bebé, etapa 4.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Diapers_in_the_trash_%281119014023%29.jpg/960px-Diapers_in_the_trash_%281119014023%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Inga Munsinger Cotton from San Antonio, USA / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "croquetas-perro-2kg",
+  "title": "Croquetas para perro · 2 kg",
+  "type": "Mascotas",
+  "tags": [
+   "perro",
+   "croquetas"
+  ],
+  "description": "Alimento seco para perro adulto.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Pile_of_Kibble_Dog_Food_%2851049786351%29.jpg/1280px-Pile_of_Kibble_Dog_Food_%2851049786351%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Megan Marrs / Wikimedia Commons / CC BY 2.0"
+ },
+ {
+  "handle": "alimento-gato-1-5kg",
+  "title": "Alimento para gato · 1.5 kg",
+  "type": "Mascotas",
+  "tags": [
+   "gato",
+   "croquetas"
+  ],
+  "description": "Alimento seco para gato adulto.",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Cat_food_%28kocia_karma%29.jpg/1280px-Cat_food_%28kocia_karma%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "MOs810 / Wikimedia Commons / CC BY-SA 4.0"
  }
 ]
