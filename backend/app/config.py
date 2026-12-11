@@ -48,3 +48,8 @@ def secret(name: str, default: str = "") -> str:
 
 def public_base_url() -> str:
     return os.environ.get("PUBLIC_BASE_URL", "").rstrip("/")
+
+
+def share_base_url() -> str:
+    """Dirección corta para los links que se comparten (un dominio que reenvía a la API). Si no hay, la de la API."""
+    return os.environ.get("SHARE_BASE_URL", "").rstrip("/") or public_base_url()

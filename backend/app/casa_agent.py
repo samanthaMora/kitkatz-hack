@@ -64,8 +64,11 @@ TOOLS = [
 
 
 def _catalog_text(shop: str) -> str:
-    rows = []
-    for p in groups.catalog(shop):
+    rows, aisle = [], None
+    for p in groups.catalog(shop):  # viene ordenado por pasillo
+        if p.get("type") and p["type"] != aisle:
+            aisle = p["type"]
+            rows.append(f"[{aisle}]")
         for v in p["variants"]:
             name = p["title"] + (f" ({v['title']})" if v["title"] else "")
             rows.append(f"- id {casa._vnum(v['id'])}: {name} · ${v['price']}")

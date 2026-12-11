@@ -8,3 +8,4 @@ node_modules/
 .shopify/
 .env
 *.local.json
+.netlify/

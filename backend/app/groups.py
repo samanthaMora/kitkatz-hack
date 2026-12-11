@@ -78,7 +78,7 @@ def catalog(shop: str) -> list[dict]:
     if cached and now - int(cached.get("at") or 0) < CATALOG_TTL:
         return cached.get("products") or []
     products = []
-    for p in shopify.search_products(shop, "", first=50, fallback=False):
+    for p in shopify.all_products(shop):
         variants = [
             {"id": v["variant_id"], "title": "" if v["title"] == "Default Title" else v["title"],
              "price": str(v["price"])}
@@ -86,7 +86,9 @@ def catalog(shop: str) -> list[dict]:
         ]
         if variants:
             products.append({"id": p["product_id"], "title": p["title"], "image": p.get("image") or "",
-                             "description": (p.get("description") or "")[:160], "variants": variants})
+                             "type": p.get("type") or "", "description": (p.get("description") or "")[:160],
+                             "variants": variants})
+    products.sort(key=lambda p: (p["type"].lower() or "~", p["title"].lower()))  # por pasillo; sin pasillo, al final
     db.put({"pk": f"CATALOG#{shop}", "sk": "META", "at": now, "products": products, "ttl": now + 3600})
     return products
 

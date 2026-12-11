@@ -36,6 +36,7 @@ from ..http import HttpError
 log = logging.getLogger()
 
 MAX_HOUSES_PER_IP_PER_DAY = 15
+MAX_HOUSES_GLOBAL_PER_DAY = 400
 MAX_MESSAGES_PER_HOUSE_PER_DAY = 300
 MAX_IMAGES_PER_HOUSE_PER_DAY = 30
 MAX_MESSAGES_GLOBAL_PER_DAY = 3000
@@ -63,8 +64,21 @@ def _shop(event) -> str:
     return shop
 
 
+def _sample(products: list[dict], n: int = 4) -> list[dict]:
+    """Una probadita del catálogo: un producto con foto de cada pasillo, no los primeros del abecedario."""
+    seen, out = set(), []
+    for p in products:
+        if p.get("image") and p.get("type") not in seen:
+            seen.add(p.get("type"))
+            out.append(p)
+    return (out + [p for p in products if p not in out])[:n]
+
+
 def _ip(event) -> str:
-    return ((event.get("requestContext") or {}).get("http") or {}).get("sourceIp", "?")
+    # Detrás del dominio corto (Netlify) la IP de origen es la del proxy; la de la persona viene en este encabezado.
+    # Se puede falsificar llamando directo a la API, por eso además hay un tope global de casas por día.
+    forwarded = http.headers(event).get("x-nf-client-connection-ip", "").strip()[:45]
+    return forwarded or ((event.get("requestContext") or {}).get("http") or {}).get("sourceIp", "?")
 
 
 def _store_image(cid: str, b64: str) -> str:
@@ -107,8 +121,8 @@ def _route(event):
                 log.exception("No se pudo leer el catálogo de %s", e["shop"])
                 products = []
             out.append({"id": e["id"], "name": e["name"], "description": e["description"], "count": len(products),
-                        "sample": [{"title": p["title"], "image": p["image"]} for p in products[:4]]})
-        return http.respond(200, {"stores": out})
+                        "sample": [{"title": p["title"], "image": p["image"]} for p in _sample(products)]})
+        return http.respond(200, {"stores": out, "states": groups.STATES})
 
     if route.startswith(("/super/", "/t/")):
         shop = _shop(event)
@@ -122,8 +136,10 @@ def _route(event):
         day = time.strftime("%Y%m%d")
         if db.increment(f"RATE#casanew#{_ip(event)}#{day}", "RATE", 2 * 86400) > MAX_HOUSES_PER_IP_PER_DAY:
             raise casa.CasaError(429, "Creaste demasiadas casas hoy", "rate_limited")
+        if db.increment(f"RATE#casanew#all#{day}", "RATE", 2 * 86400) > MAX_HOUSES_GLOBAL_PER_DAY:
+            raise casa.CasaError(429, "Hoy se crearon demasiadas casas, intenta mañana", "rate_limited")
         cid, key = casa.create(shop, http.json_body(event))
-        return http.respond(200, {"id": cid, "key": key, "url": f"{config.public_base_url()}/c/{cid}"})
+        return http.respond(200, {"id": cid, "key": key, "url": f"{config.share_base_url()}/c/{cid}"})
 
     cid = (event.get("pathParameters") or {}).get("cid", "")
     house = casa.load(cid)

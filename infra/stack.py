@@ -176,6 +176,12 @@ class CodiShopStack(Stack):
         for fn in (admin_fn, checkout_fn, pey_webhook_fn, mcp_fn, agent_worker_fn, chat_fn, door_fn, group_fn, casa_fn, casa_worker_fn):
             fn.add_environment("PUBLIC_BASE_URL", api.api_endpoint)
 
+        # Dominio corto opcional (cdk.json -> context.share_url): solo cambia los links que se comparten.
+        share_url = self.node.try_get_context("share_url")
+        if share_url:
+            for fn in (admin_fn, casa_fn):
+                fn.add_environment("SHARE_BASE_URL", share_url)
+
         CfnOutput(self, "ApiUrl", value=api.api_endpoint)
         CfnOutput(self, "SecretArn", value=secret.secret_arn)
         CfnOutput(self, "TableName", value=table.table_name)

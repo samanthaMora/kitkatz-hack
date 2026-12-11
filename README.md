@@ -22,8 +22,9 @@ Cobrito es una app web donde quienes viven juntos comparten **una sola lista** c
 
 ## Pruébalo
 
-- Portada y directorio de tiendas: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com
-- Tienda de demostración: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/t/kitkatz
+- Portada y directorio de tiendas: https://cobrito-mx.netlify.app
+- Tienda de demostración: https://cobrito-mx.netlify.app/t/kitkatz
+- El dominio corto es un sitio de Netlify que solo reenvía todo a la API en AWS ([netlify/public/_redirects](netlify/public/_redirects)); la app completa corre en API Gateway + Lambda: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com
 - Se necesita una app bancaria con CoDi. En la tienda de demostración todos los productos cuestan $0.01, así que se puede probar con pagos reales.
 - Para simular a varias personas, abre el link de la casa en otro celular o en una ventana privada y únete con otro nombre.
 

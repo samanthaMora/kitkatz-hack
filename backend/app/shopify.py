@@ -368,6 +368,50 @@ def search_products(shop: str, text: str, first: int = 8, fallback: bool = True)
     return out
 
 
+CATALOG_QUERY = """
+query Catalog($first: Int!, $after: String) {
+  products(first: $first, after: $after, query: "status:active", sortKey: TITLE) {
+    nodes {
+      id
+      title
+      description(truncateAt: 200)
+      productType
+      featuredMedia { preview { image { url(transform: {maxWidth: 480, maxHeight: 480}) } } }
+      variants(first: 5) { nodes { id title price availableForSale } }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+"""
+
+
+def all_products(shop: str, limit: int = 300) -> list[dict]:
+    """Catálogo activo completo, por páginas (una tienda de abarrotes pasa fácil de 100 productos)."""
+    out, after = [], None
+    while len(out) < limit:
+        try:
+            page = graphql(shop, CATALOG_QUERY, {"first": 50, "after": after})["products"]
+        except Exception:  # noqa: BLE001 - si una página falla (p. ej. límite de la API), se sirve lo ya leído
+            if not out:
+                raise
+            log.exception("Catálogo de %s incompleto: falló una página", shop)
+            break
+        for p in page["nodes"]:
+            out.append({
+                "product_id": p["id"],
+                "title": p["title"],
+                "description": p.get("description") or "",
+                "type": p.get("productType") or "",
+                "image": (((p.get("featuredMedia") or {}).get("preview") or {}).get("image") or {}).get("url"),
+                "variants": [{"variant_id": v["id"], "title": v["title"], "price": v["price"],
+                              "available": bool(v.get("availableForSale"))} for v in p["variants"]["nodes"]],
+            })
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+        after = page["pageInfo"]["endCursor"]
+    return out[:limit]
+
+
 DRAFT_CREATE = """
 mutation DraftCreate($input: DraftOrderInput!) {
   draftOrderCreate(input: $input) {

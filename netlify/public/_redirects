@@ -1,0 +1,2 @@
+# Dominio corto: Netlify solo reenvía todo a la API en AWS (API Gateway + Lambda).
+/*  https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/:splat  200!

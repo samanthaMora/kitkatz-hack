@@ -1,8 +1,16 @@
 {
   "app": "../.venv/bin/python app.py",
   "watch": {
-    "include": ["**"],
-    "exclude": ["README.md", "cdk*.json", "**/__pycache__"]
+    "include": [
+      "**"
+    ],
+    "exclude": [
+      "README.md",
+      "cdk*.json",
+      "**/__pycache__"
+    ]
   },
-  "context": {}
+  "context": {
+    "share_url": "https://cobrito-mx.netlify.app"
+  }
 }

@@ -6,10 +6,11 @@ from .group_pages import _CSS
 
 APP = "Cobrito"
 
-# Portada y página de tienda: cartel de calle. Campos de color plano, titulares en minúsculas y bordes de 2 px.
+# Portada y página de tienda: cartel de calle en tonos de mercado (terracota, crema, maíz y oliva).
+# Campos de color plano, titulares en minúsculas y bordes de 2 px.
 _LCSS = """
-:root{--tinta:#17143A;--tinta-2:#2A2659;--rosa:#E4007C;--rosa-2:#C4006B;--rosa-3:#FFE3F1;--lima:#C8F169;--lima-2:#B2DE4B;
---crema:#FFF6EE;--crema-2:#F8E7D9;--blanco:#fff;--gris:#5D5A72;--verde:#0A7A55;--borde:#EADBCD;--trazo:#7B7488;--rojo:#B3261E;
+:root{--tinta:#2B1D16;--tinta-2:#47332A;--barro:#B94B27;--barro-2:#9C3D1E;--barro-3:#FBE4D8;--barro-4:#E27B50;--maiz:#F2C04C;--maiz-2:#E0AC30;
+--salvia:#DDE0B6;--crema:#FBF3E7;--crema-2:#F1E2CC;--blanco:#fff;--gris:#6B5A4E;--oliva:#5F6B2D;--borde:#E5D3BA;--trazo:#8A7566;--rojo:#A32A1C;
 --m:clamp(16px,2.2vw,28px);--s-sec:clamp(56px,7vw,104px);--s-tit:clamp(24px,3vw,40px);--s-blo:clamp(16px,2vw,28px);
 --sale:cubic-bezier(.2,.7,.1,1);color-scheme:light}
 *{box-sizing:border-box}
@@ -20,19 +21,19 @@ h1,h2,h3,p,figure{margin:0}h1,h2{text-wrap:balance}p{text-wrap:pretty}
 h2{font-weight:800;font-stretch:125%;letter-spacing:-.03em;line-height:.94;text-transform:lowercase}
 a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--tinta);outline-offset:3px;border-radius:4px}
-.oscuro :focus-visible{outline-color:var(--lima)}
-::selection{background:var(--lima);color:var(--tinta)}
+.oscuro :focus-visible{outline-color:var(--maiz)}
+::selection{background:var(--maiz);color:var(--tinta)}
 [id]{scroll-margin-top:16px}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .monto{font-variant-numeric:tabular-nums}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 26px;border-radius:8px;border:2px solid var(--tinta);
-background:var(--lima);color:var(--tinta);font-family:inherit;font-weight:700;font-size:1.15rem;line-height:1.1;text-decoration:none;text-align:center;cursor:pointer;
+background:var(--maiz);color:var(--tinta);font-family:inherit;font-weight:700;font-size:1.15rem;line-height:1.1;text-decoration:none;text-align:center;cursor:pointer;
 transition:background-color .15s,transform .1s}
-.btn:hover{background:var(--lima-2)}.btn:active{transform:translateY(1px)}.btn[disabled]{opacity:.6;cursor:progress}
+.btn:hover{background:var(--maiz-2)}.btn:active{transform:translateY(1px)}.btn[disabled]{opacity:.6;cursor:progress}
 .btn-chico{min-height:48px;padding:0 18px;font-size:1rem}
 
-.barra{display:flex;align-items:center;gap:24px;padding:12px var(--m);background:var(--rosa);color:var(--blanco)}
+.barra{display:flex;align-items:center;gap:24px;padding:12px var(--m);background:var(--barro);color:var(--blanco)}
 .logo{display:inline-flex;align-items:center;min-height:48px;font-weight:800;font-stretch:125%;font-size:1.6rem;letter-spacing:-.03em;text-decoration:none}
 .barra nav{display:flex;gap:24px;margin-left:auto}
 .barra nav a{display:inline-flex;align-items:center;min-height:48px;font-weight:700;text-decoration:none}
@@ -40,7 +41,7 @@ transition:background-color .15s,transform .1s}
 .barra :focus-visible{outline-color:var(--blanco)}
 
 .portada{display:grid;grid-template-rows:1fr auto;min-height:min(calc(100svh - 72px),920px)}
-.campo{display:grid;grid-template-columns:minmax(0,1fr) 42vw;background:var(--rosa);color:var(--blanco)}
+.campo{display:grid;grid-template-columns:minmax(0,1fr) 42vw;background:var(--barro);color:var(--blanco)}
 .titular{align-self:center;padding:7vh var(--m)}
 .sello{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;margin-bottom:clamp(18px,2.4vw,32px);border:2px solid currentColor;border-radius:999px;font-weight:700;font-size:15px}
 .portada h1{font-size:clamp(44px,6.9vw,128px);font-weight:800;font-stretch:125%;line-height:.86;letter-spacing:-.035em;text-transform:lowercase;animation:sube .9s var(--sale) both}
@@ -50,10 +51,10 @@ transition:background-color .15s,transform .1s}
 .chat-cab strong{font-size:1.15rem;font-stretch:112%;font-weight:800}.chat-cab small{font-size:14px;font-weight:500;color:var(--gris)}
 .bur{justify-self:start;max-width:88%;padding:9px 12px;background:var(--blanco);border:1.5px solid var(--borde);border-radius:12px 12px 12px 3px;font-size:15.5px;line-height:1.35}
 .bur b{display:block;font-size:12.5px;color:var(--gris)}
-.bur.yo{justify-self:end;background:var(--lima);border-color:var(--tinta);border-radius:12px 12px 3px 12px}
-.bur.ia{background:var(--rosa-3);border-color:#F4B4D4}.bur.ia b{color:var(--rosa-2)}
+.bur.yo{justify-self:end;background:var(--maiz);border-color:var(--tinta);border-radius:12px 12px 3px 12px}
+.bur.ia{background:var(--barro-3);border-color:#EFC2AC}.bur.ia b{color:var(--barro-2)}
 .aviso{justify-self:center;padding:5px 12px;border-radius:999px;background:var(--crema-2);font-size:13px;font-weight:700}
-.aviso.ok{background:var(--verde);color:var(--blanco)}
+.aviso.ok{background:var(--oliva);color:var(--blanco)}
 .banda{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s-blo) 48px;padding:clamp(28px,3.4vw,52px) var(--m);background:var(--tinta);color:var(--crema)}
 .banda p{max-width:50ch;font-size:clamp(18px,1.6vw,22px)}
 .banda-acciones{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}
@@ -61,7 +62,7 @@ transition:background-color .15s,transform .1s}
 @keyframes sube{from{opacity:0;transform:translateY(32px)}}
 @keyframes cortina{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 
-.pasos{padding:var(--s-sec) var(--m);background:var(--lima)}
+.pasos{padding:var(--s-sec) var(--m);background:var(--salvia)}
 .pasos h2{font-size:clamp(40px,6vw,100px);margin-bottom:var(--s-tit)}
 .pasos-cuerpo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s-blo) clamp(32px,5vw,80px);align-items:stretch}
 .pasos ol{display:grid;grid-template-rows:repeat(5,1fr);gap:8px;margin:0;padding:0;list-style:none}
@@ -77,15 +78,15 @@ transition:background-color .15s,transform .1s}
 .liga{display:flex;align-items:center;min-height:56px;padding:0 16px;border:1.5px solid var(--trazo);border-radius:6px;font-size:19px;font-weight:500}
 .gente{display:flex;align-items:center;gap:6px;font-weight:700}
 .gente i{display:grid;place-items:center;width:34px;height:34px;margin-right:-12px;border:2px solid var(--blanco);border-radius:50%;background:var(--tinta);color:var(--blanco);font-style:normal;font-size:14px}
-.gente i:nth-child(2){background:var(--rosa)}.gente i:nth-child(3){background:var(--verde);margin-right:6px}
+.gente i:nth-child(2){background:var(--barro)}.gente i:nth-child(3){background:var(--oliva);margin-right:6px}
 .fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:2px dashed var(--borde)}
 .fila small{display:block;font-size:14px;font-weight:500;color:var(--gris)}
 .tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:4px;font-size:1.8rem;font-weight:800;font-stretch:112%}
-.esc-banco{background:var(--tinta);color:var(--crema)}.esc-banco .eti{color:var(--lima)}
+.esc-banco{background:var(--tinta);color:var(--crema)}.esc-banco .eti{color:var(--maiz)}
 .cobro{display:grid;gap:4px;padding:18px;border-radius:6px;background:var(--blanco);color:var(--tinta)}
 .cobro strong{font-size:2.6rem;font-weight:800;font-stretch:112%;line-height:1}.cobro small{font-size:14px;font-weight:500;color:var(--gris)}
-.bt{display:grid;place-items:center;min-height:56px;border:2px solid var(--tinta);border-radius:8px;background:var(--lima);color:var(--tinta);font-weight:700;font-size:1.1rem}
-.esc-pagado{justify-items:center;text-align:center;background:var(--verde);color:var(--blanco)}
+.bt{display:grid;place-items:center;min-height:56px;border:2px solid var(--tinta);border-radius:8px;background:var(--maiz);color:var(--tinta);font-weight:700;font-size:1.1rem}
+.esc-pagado{justify-items:center;text-align:center;background:var(--oliva);color:var(--blanco)}
 .pag{font-size:2rem;font-weight:800;font-stretch:112%}.pag-m{font-size:3.4rem;font-weight:800;font-stretch:125%;line-height:1}
 @media (prefers-reduced-motion:no-preference){
 .esc{animation:escena 15s linear infinite;animation-delay:calc(var(--i)*3s)}
@@ -99,16 +100,16 @@ transition:background-color .15s,transform .1s}
 .reparto{padding:var(--s-sec) var(--m);background:var(--tinta);color:var(--crema)}
 .linea{display:flex;align-items:flex-end;min-height:2em;font-size:clamp(34px,5.4vw,88px);font-weight:800;font-stretch:112%;line-height:1;letter-spacing:-.03em;text-wrap:balance}
 .opciones{display:flex;flex-wrap:wrap;gap:10px;margin:var(--s-tit) 0 0;padding:0;border:0}
-.opciones legend{padding:0;margin-bottom:12px;font-weight:700;font-size:18px;color:var(--lima)}
+.opciones legend{padding:0;margin-bottom:12px;font-weight:700;font-size:18px;color:var(--maiz)}
 .opciones input{position:absolute;opacity:0;width:1px;height:1px}
 .opciones span{display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border:2px solid var(--crema);border-radius:6px;font-size:17px;font-weight:700;cursor:pointer;transition:background-color .15s,color .15s}
 .opciones label:hover span{background:var(--tinta-2)}
-.opciones input:checked+span{background:var(--lima);border-color:var(--lima);color:var(--tinta)}
+.opciones input:checked+span{background:var(--maiz);border-color:var(--maiz);color:var(--tinta)}
 .opciones input:focus-visible+span{outline:3px solid var(--crema);outline-offset:3px}
 .respuesta{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:var(--s-blo) clamp(40px,5vw,72px);align-items:start;margin-top:var(--s-tit)}
 .ticket{padding:24px 26px 20px;border-radius:6px;background:var(--blanco);color:var(--tinta)}
 .ticket header{display:grid;gap:2px;padding-bottom:14px;margin-bottom:4px;border-bottom:2px dashed var(--borde)}
-.ticket header strong{font-size:1.2rem}.ticket header span{font-size:14px;font-weight:700;color:var(--verde)}
+.ticket header strong{font-size:1.2rem}.ticket header span{font-size:14px;font-weight:700;color:var(--oliva)}
 .ticket ul{margin:0;padding:0;list-style:none}
 .ticket li,.ticket .total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-block:10px}
 .ticket small{display:block;font-size:14px;font-weight:500;color:var(--gris)}
@@ -117,19 +118,8 @@ transition:background-color .15s,transform .1s}
 .lado{display:grid;gap:var(--s-blo);align-content:start;justify-items:start}
 .nota{max-width:44ch;font-size:18px;line-height:1.5}
 
-.tiendas{padding:var(--s-sec) var(--m)}
-.tiendas h2,.cat h2{font-size:clamp(40px,6vw,100px)}
+.cat h2{font-size:clamp(40px,6vw,100px)}
 .sub{max-width:52ch;margin:16px 0 var(--s-tit);font-size:clamp(18px,1.6vw,22px)}
-.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
-.tienda{display:grid;align-content:start;gap:14px;padding:20px;background:var(--blanco);border:2px solid var(--tinta);border-radius:6px;text-decoration:none;transition:transform .15s var(--sale),box-shadow .15s var(--sale)}
-.tienda:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--tinta)}
-.muestra{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.muestra img,.muestra i{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:var(--crema-2)}
-.tienda strong{font-size:1.5rem;font-weight:800;font-stretch:112%;line-height:1.1}
-.tienda small{font-size:15px;font-weight:500;color:var(--gris)}
-.tienda .ir{display:grid;place-items:center;min-height:52px;border:2px solid var(--tinta);border-radius:8px;background:var(--lima);font-weight:700}
-.tienda.hueco{align-content:center;background:transparent;border-style:dashed}.tienda.hueco strong{font-size:1.25rem}
-.tienda.hueco .ir{background:transparent}
 
 .cat{padding:var(--s-sec) var(--m)}
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -142,7 +132,7 @@ transition:background-color .15s,transform .1s}
 .dudas>*{max-width:920px;margin-inline:auto}
 .dudas h2{font-size:clamp(40px,4.6vw,76px);margin-bottom:var(--s-tit)}
 .dudas details{--bg:var(--crema-2);--fg:var(--tinta);margin-top:8px;border-radius:6px;background:var(--bg);color:var(--fg)}
-.dudas details:nth-of-type(3n+2){--bg:var(--lima)}
+.dudas details:nth-of-type(3n+2){--bg:var(--maiz)}
 .dudas details:nth-of-type(3n){--bg:var(--tinta);--fg:var(--crema)}
 .dudas summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:72px;padding:16px 24px;font-size:20px;font-weight:700;line-height:1.25;cursor:pointer;list-style:none}
 .dudas summary::-webkit-details-marker{display:none}
@@ -150,7 +140,7 @@ transition:background-color .15s,transform .1s}
 .dudas details[open] summary::after{content:'\\2212'}
 .dudas summary:hover{text-decoration:underline;text-underline-offset:4px}
 .dudas details p{max-width:58ch;padding:0 24px 24px;font-size:18px;line-height:1.5}
-.dudas details:nth-of-type(3n) :focus-visible{outline-color:var(--lima)}
+.dudas details:nth-of-type(3n) :focus-visible{outline-color:var(--maiz)}
 
 .mosaico{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(84px,7.2vw,108px);gap:12px;padding:var(--s-sec) var(--m)}
 .loseta{padding:clamp(22px,2.4vw,36px);overflow:hidden;border-radius:6px}
@@ -162,22 +152,22 @@ transition:background-color .15s,transform .1s}
 .panel{width:min(100%,400px);padding:18px 20px;border-radius:6px;background:var(--blanco);color:var(--tinta)}
 .panel p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-block:8px}
 .panel-cab{padding-bottom:12px!important;border-bottom:2px dashed var(--borde)}
-.panel-cab strong{font-size:1.1rem}.panel-cab span{font-size:14px;font-weight:700;color:var(--verde)}
+.panel-cab strong{font-size:1.1rem}.panel-cab span{font-size:14px;font-weight:700;color:var(--oliva)}
 .panel small{display:block;font-size:14px;font-weight:500;color:var(--gris)}
 .panel-total{font-size:1.35rem;font-weight:800;font-stretch:112%}
 .panel-estado{position:relative;display:block!important;height:48px;margin-top:4px;padding:0!important;overflow:hidden;border-radius:6px;font-size:15px;font-weight:700}
 .panel-estado span{position:absolute;inset:0;display:grid;place-items:center;padding:0 12px;text-align:center;opacity:0}
-.panel-estado .e1{background:var(--crema-2);opacity:1}.panel-estado .e2{background:var(--lima)}.panel-estado .e3{background:var(--verde);color:var(--blanco)}
+.panel-estado .e1{background:var(--crema-2);opacity:1}.panel-estado .e2{background:var(--maiz)}.panel-estado .e3{background:var(--oliva);color:var(--blanco)}
 @media (prefers-reduced-motion:no-preference){
 .panel-estado .e1{animation:estado1 10s linear infinite}.panel-estado .e2{animation:estado2 10s linear infinite}.panel-estado .e3{animation:estado3 10s linear infinite}}
 @media (prefers-reduced-motion:reduce){.panel-estado .e1{opacity:0}.panel-estado .e3{opacity:1}}
 @keyframes estado1{0%,26%{opacity:1}28%,96%{opacity:0}100%{opacity:1}}
 @keyframes estado2{0%,26%{opacity:0}28%,54%{opacity:1}56%,100%{opacity:0}}
 @keyframes estado3{0%,54%{opacity:0}56%,94%{opacity:1}96%,100%{opacity:0}}
-.l-cifra{grid-column:1/4;grid-row:4/7;display:flex;flex-direction:column;justify-content:space-between;background:var(--rosa);color:var(--blanco)}
+.l-cifra{grid-column:1/4;grid-row:4/7;display:flex;flex-direction:column;justify-content:space-between;background:var(--barro);color:var(--blanco)}
 .cifra{font-size:clamp(72px,7vw,120px);font-weight:800;font-stretch:125%;line-height:.86;letter-spacing:-.03em}
 .l-cifra p:last-child{font-size:17px;font-weight:700}
-.l-lista{grid-column:4/7;grid-row:4/7;background:var(--verde);color:var(--blanco)}
+.l-lista{grid-column:4/7;grid-row:4/7;background:var(--oliva);color:var(--blanco)}
 .loseta h3{margin-bottom:12px;font-size:17px;font-weight:700}
 .l-lista ul{margin:0;padding:0;list-style:none;font-size:clamp(17px,1.5vw,20px);font-weight:700;line-height:1.5}
 .l-alta{grid-column:7/13;grid-row:6/9;display:grid;align-content:center;background:var(--blanco);box-shadow:inset 0 0 0 2px var(--tinta)}
@@ -186,9 +176,9 @@ transition:background-color .15s,transform .1s}
 .l-a,.l-b{display:grid;align-content:center}
 .l-a p,.l-b p{max-width:22ch;font-size:clamp(19px,1.8vw,26px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
 .l-a{grid-column:1/4;grid-row:7/9;background:var(--tinta);color:var(--crema)}
-.l-b{grid-column:4/7;grid-row:7/9;background:var(--lima)}
+.l-b{grid-column:4/7;grid-row:7/9;background:var(--maiz)}
 
-.cierre{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:end;padding:var(--s-sec) var(--m);background:var(--rosa);color:var(--blanco)}
+.cierre{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:start;padding:var(--s-sec) var(--m);background:var(--barro);color:var(--blanco)}
 .cierre-texto{grid-column:1/7}
 .cierre-texto h2{margin-bottom:20px;font-size:clamp(52px,6.6vw,108px)}
 .cierre-texto p{max-width:34ch;font-size:20px}
@@ -199,11 +189,27 @@ transition:background-color .15s,transform .1s}
 .dialogo label{display:block;margin-bottom:6px;font-size:15px;font-weight:700}
 .dialogo input,.dialogo select{width:100%;min-height:52px;padding:0 14px;background:var(--blanco);color:var(--tinta);border:1.5px solid var(--trazo);border-radius:6px;font:inherit}
 .dialogo form{display:grid;gap:14px}
+.elige{display:grid;gap:8px;min-width:0;margin:0;padding:0;border:0}
+.elige legend,.paso-f{padding:0;margin-bottom:8px;font-size:1.05rem;font-weight:800;font-stretch:112%}
+.paso-f{margin:6px 0 -4px}
+.elige-ops{display:grid;gap:8px}
+.dialogo label.op{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:0;padding:10px 12px;border:2px solid var(--borde);border-radius:8px;font-weight:400;cursor:pointer;transition:background-color .15s,border-color .15s}
+.dialogo .op input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.op:has(input:checked){border-color:var(--tinta);background:var(--maiz)}
+.op:has(input:focus-visible){outline:3px solid var(--tinta);outline-offset:2px}
+.op .fotos{display:flex;gap:4px}
+.op .fotos img,.op .fotos i{width:42px;height:42px;border-radius:4px;object-fit:cover;background:var(--crema-2)}
+.op strong{display:block;font-size:1.05rem;line-height:1.2}
+.op small{display:block;font-size:14px;font-weight:500;color:var(--gris)}
+.op:has(input:checked) small{color:var(--tinta)}
+.op::after{content:'';width:22px;height:22px;border:2px solid var(--trazo);border-radius:50%}
+.op:has(input:checked)::after{border-color:var(--tinta);background:var(--tinta);box-shadow:inset 0 0 0 4px var(--maiz)}
+.pista{font-size:14px;font-weight:500;color:var(--gris)}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.pila{display:grid;gap:8px}
 .err{color:var(--rojo);font-weight:700;font-size:15px}.err:empty{display:none}
 
 .pie{padding:40px var(--m) 24px;background:var(--tinta);color:var(--crema)}
-.marca{overflow:hidden;color:var(--rosa);font-size:min(19.5vw,34svh);font-weight:800;font-stretch:125%;line-height:.8;letter-spacing:-.045em;text-transform:lowercase}
+.marca{overflow:hidden;color:var(--barro-4);font-size:min(19.5vw,34svh);font-weight:800;font-stretch:125%;line-height:.8;letter-spacing:-.045em;text-transform:lowercase}
 .pie-cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:32px;font-size:16px;line-height:1.5}
 .pie-cols nav{grid-column:1/8;display:flex;flex-wrap:wrap;gap:8px 32px}
 .pie-cols p{grid-column:8/13}
@@ -211,7 +217,7 @@ transition:background-color .15s,transform .1s}
 .pie-fin{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:32px;padding-top:20px;border-top:2px solid var(--tinta-2);font-size:16px}
 
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
-.respuesta>*,.loseta,.tienda,.cierre-texto,.dialogo,.dudas details{animation:entra linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+.respuesta>*,.loseta,.cierre-texto,.dudas details{animation:entra linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
 .loseta:nth-child(2n){animation-range:entry 10% entry 80%}.loseta:nth-child(3n){animation-range:entry 20% entry 90%}}}
 @keyframes entra{from{opacity:0;transform:translateY(28px)}}
 
@@ -229,12 +235,12 @@ transition:background-color .15s,transform .1s}
 .pie-cols{grid-template-columns:1fr}.pie-cols nav,.pie-cols p{grid-column:1/-1}}
 @media (max-width:560px){
 .pasos li{grid-template-columns:40px minmax(0,1fr)}.pasos li em{grid-column:2;justify-self:start;margin-top:6px}
-.chat{box-shadow:6px 6px 0 var(--tinta)}.par{grid-template-columns:1fr}
+.chat{box-shadow:6px 6px 0 var(--tinta)}.par{grid-template-columns:1fr}.op .fotos img:nth-child(n+3),.op .fotos i:nth-child(n+3){display:none}
 .prods{grid-template-columns:repeat(2,minmax(0,1fr))}}
 """
 
 _HEAD = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#E4007C">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#B94B27">
 <title>__TITLE__</title>
 <meta name="description" content="__DESC__">
 <meta property="og:title" content="__TITLE__"><meta property="og:description" content="__DESC__"><meta property="og:type" content="website">
@@ -271,6 +277,16 @@ _PASOS = """<section class="pasos" id="como">
 <div class="esc esc-pagado" style="--i:4"><p class="pag">¡Pagado!</p><p class="pag-m monto">$258.00</p><p>Pedido #1042 · ya está en la tienda</p></div>
 </div></div></section>"""
 
+_CAMPOS = """<div><label for="nc">¿Cómo se llama tu casa?</label><input id="nc" maxlength="40" placeholder="Ej. Depa de Reforma, Familia López"></div>
+<div class="par"><div><label for="o">Tu nombre</label><input id="o" maxlength="30" autocomplete="given-name" required></div>
+<div><label for="ph">Tu celular (para CoDi)</label><input id="ph" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="10 dígitos" required></div></div>
+<div class="pila"><div><label for="a1">¿A dónde llega el súper?</label><input id="a1" maxlength="120" autocomplete="address-line1" placeholder="Calle y número" required></div>
+<input id="a2" maxlength="120" autocomplete="address-line2" placeholder="Colonia" aria-label="Colonia">
+<div class="par"><input id="c" maxlength="60" autocomplete="address-level2" placeholder="Ciudad" aria-label="Ciudad" required><input id="z" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="Código postal" aria-label="Código postal" required></div>
+<select id="s" autocomplete="address-level1" aria-label="Estado"><option value="">Estado</option></select></div>
+<button class="btn" id="go">Crear mi casa</button>
+"""
+
 _PIE = """<footer class="pie oscuro">
 <p class="marca" aria-hidden="true">__APP__</p>
 <div class="pie-cols"><nav aria-label="Pie de página">__PIE_NAV__</nav>
@@ -280,14 +296,14 @@ _PIE = """<footer class="pie oscuro">
 
 _DIRECTORY = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</a>
 <nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#pagar">Cómo se paga</a><a href="#dudas">Dudas</a><a href="#negocio">Para tu tienda</a></nav>
-<a class="btn btn-chico" href="#tiendas">Elegir tienda</a></header>
+<a class="btn btn-chico" href="#crear">Crear mi casa</a></header>
 <main>
 <section class="portada">
 <div class="campo"><div class="titular"><p class="sello">Con asistente de IA · Pagos con CoDi</p>
 <h1>el súper<br>de tu casa,<br>platicando.</h1></div>
 """ + _CHAT + """</div>
 <div class="banda oscuro"><p>Una sola lista para todos los de la casa. Cualquiera escribe «se acabó la leche», el asistente lo apunta y, cuando piden, a cada quien le llega su cobro a la app de su banco.</p>
-<div class="banda-acciones"><a class="btn" href="#tiendas">Elegir mi tienda</a><a class="enlace" href="#negocio">Tengo una tienda Shopify</a></div></div>
+<div class="banda-acciones"><a class="btn" href="#crear">Crear la lista de mi casa</a><a class="enlace" href="#negocio">Tengo una tienda Shopify</a></div></div>
 </section>
 """ + _PASOS + """
 <section class="reparto oscuro" id="pagar">
@@ -301,14 +317,8 @@ _DIRECTORY = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</
 <div class="respuesta">
 <div class="ticket"><header><strong>Depa de Reforma</strong><span id="cobros">3 cobros CoDi, uno por persona</span></header>
 <ul id="partes"></ul><p class="total"><span>Total del súper</span><span class="monto">$258.00</span></p></div>
-<div class="lado"><p class="nota" id="nota"></p><a class="btn" href="#tiendas">Elegir mi tienda</a></div>
+<div class="lado"><p class="nota" id="nota"></p><a class="btn" href="#crear">Crear mi casa</a></div>
 </div></section>
-
-<section class="tiendas" id="tiendas">
-<h2>elige tu tienda</h2>
-<p class="sub" id="n">Cargando tiendas…</p>
-<div class="rejilla" id="st"></div>
-</section>
 
 <section class="dudas" id="dudas">
 <h2>antes de pedir</h2>
@@ -335,14 +345,19 @@ _DIRECTORY = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</
 <div class="loseta l-b"><p>Sin terminal y sin tarjetas.</p></div>
 </section>
 
-<section class="cierre" id="empezar">
-<div class="cierre-texto"><h2>que no falte nada.</h2><p>Hagan la lista entre todos hoy y que el súper llegue pagado, sin perseguir a nadie por su parte.</p></div>
-<div class="dialogo"><p class="dialogo-titulo">Empieza en un minuto</p>
-<ol><li>Elige la tienda donde hacen el súper.</li><li>Crea tu casa y comparte el link.</li><li>Díganle al asistente qué falta.</li></ol>
-<a class="btn" href="#tiendas">Elegir mi tienda</a></div>
+<section class="cierre" id="crear">
+<div class="cierre-texto"><h2>crea tu casa.</h2><p>Elige dónde hacen el súper, ponle nombre a tu casa y comparte el link con quienes viven contigo. Toma medio minuto.</p></div>
+<div class="dialogo">
+<form id="f" autocomplete="on">
+<fieldset class="elige" id="tiendas"><legend>1. ¿Dónde hacen el súper?</legend>
+<div class="elige-ops" id="st"><p class="pista">Cargando tiendas…</p></div>
+<p class="pista" id="n">Después pueden cambiar de tienda cuando quieran.</p></fieldset>
+<p class="paso-f">2. Tu casa</p>
+""" + _CAMPOS + """<p class="err" id="e" role="alert"></p>
+</form></div>
 </section>
 </main>
-""" + _PIE.replace("__PIE_NAV__", '<a href="#como">Cómo funciona</a><a href="#pagar">Cómo se paga</a><a href="#tiendas">Tiendas</a><a href="#dudas">Dudas</a><a href="#negocio">Para tu tienda</a>') + """
+""" + _PIE.replace("__PIE_NAV__", '<a href="#como">Cómo funciona</a><a href="#pagar">Cómo se paga</a><a href="#dudas">Dudas</a><a href="#negocio">Para tu tienda</a><a href="#crear">Crear mi casa</a>') + """
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -358,16 +373,25 @@ const MODOS={
 function reparto(m){const M=MODOS[m];$('linea').textContent=M.linea;$('cobros').textContent=M.cobros;$('nota').textContent=M.nota;
  $('partes').innerHTML=GENTE.map((g,i)=>{const p=M.parte(g,i);return `<li><span>${g[0]}<small>${g[1]}</small></span><span class="monto ${p?'':'nada'}">${p?money(p):'no paga'}</span></li>`}).join('')}
 document.querySelectorAll('input[name=modo]').forEach(r=>r.onchange=()=>reparto(r.value));reparto('parejo');
-const hueco='<a class="tienda hueco" href="#negocio"><strong>¿Tienes una tienda en Shopify?</strong><small>Súmala y recibe el súper de las casas de tu zona, ya pagado.</small><span class="ir">Ver cómo sumarla</span></a>';
 fetch('/api/super').then(r=>r.json()).then(d=>{const ss=d.stores||[];
- $('n').textContent=ss.length?(ss.length===1?'Hay 1 tienda':'Hay '+ss.length+' tiendas')+' cobrando con CoDi. Después puedes cambiar de tienda cuando quieras: cada una guarda su propia lista.':'Todavía no hay tiendas registradas.';
- $('st').innerHTML=ss.map(s=>`<a class="tienda" href="/t/${encodeURIComponent(s.id)}"><span class="muestra">${(s.sample||[]).map(p=>p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy">`:'<i></i>').join('')}</span>
-  <strong>${esc(s.name)}</strong><small>${esc(s.description||'')}${s.description&&s.count?' · ':''}${s.count?s.count+' productos':''}</small><span class="ir">Hacer mi lista aquí</span></a>`).join('')+hueco})
- .catch(()=>{$('n').textContent='No se pudieron cargar las tiendas. Recarga la página.'});
+ if(!ss.length){$('st').innerHTML='<p class="pista">Todavía no hay tiendas registradas.</p>';$('go').disabled=true;return}
+ $('st').innerHTML=ss.map((s,i)=>`<label class="op"><input type="radio" name="tienda" value="${esc(s.id)}" ${i?'':'checked'}><span class="fotos">${(s.sample||[]).slice(0,3).map(p=>p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<i></i>').join('')}</span>
+  <span><strong>${esc(s.name)}</strong><small>${esc(s.description||'')}${s.description&&s.count?' · ':''}${s.count?s.count+' productos':''}</small></span></label>`).join('');
+ if(ss.length>1)$('n').textContent='Hay '+ss.length+' tiendas. Después pueden cambiar de tienda cuando quieran: cada una guarda su propia lista.';
+ const e=$('s');Object.entries(d.states||{}).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;e.appendChild(o)});
+}).catch(()=>{$('st').innerHTML='<p class="pista">No se pudieron cargar las tiendas. Recarga la página.</p>'});
+$('f').onsubmit=async e=>{e.preventDefault();$('e').textContent='';
+  const t=document.querySelector('input[name=tienda]:checked');if(!t){$('e').textContent='Elige una tienda';return}
+  $('go').disabled=true;
+  try{const r=await fetch('/api/super/'+encodeURIComponent(t.value),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+    name:$('nc').value,person:$('o').value,phone:$('ph').value,address:{address1:$('a1').value,address2:$('a2').value,city:$('c').value,zip:$('z').value,province:$('s').value}})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'No se pudo crear la casa');
+    localStorage.setItem('c:'+d.id+':k',d.key);location.href='/c/'+d.id;
+  }catch(err){$('e').textContent=err.message;$('go').disabled=false}};
 </script></body></html>"""
 
 _STORE = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</a>
-<nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#catalogo">Qué hay</a><a href="/#tiendas">Otras tiendas</a></nav>
+<nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#catalogo">Qué hay</a><a href="/#crear">Otras tiendas</a></nav>
 <a class="btn btn-chico" href="#crear">Crear mi casa</a></header>
 <main>
 <section class="portada">
@@ -380,7 +404,7 @@ _STORE = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</a>
 """ + _PASOS + """
 <section class="cat" id="catalogo">
 <h2>lo que hay en la tienda</h2>
-<p class="sub">Los precios son los de __SHOP__. No agregamos comisión a tu pedido.</p>
+<p class="sub"><span id="cuantos"></span>Los precios son los de __SHOP__. No agregamos comisión a tu pedido.</p>
 <div class="prods" id="cat"></div>
 </section>
 
@@ -388,48 +412,44 @@ _STORE = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</a>
 <div class="cierre-texto"><h2>crea tu casa.</h2><p>Toma medio minuto. Después compartes el link con quienes viven contigo y empiezan a apuntar.</p></div>
 <div class="dialogo"><p class="dialogo-titulo">La lista de tu casa en __SHOP__</p>
 <form id="f" autocomplete="on">
-<div><label for="n">¿Cómo se llama tu casa?</label><input id="n" maxlength="40" placeholder="Ej. Depa de Reforma, Familia López"></div>
-<div class="par"><div><label for="o">Tu nombre</label><input id="o" maxlength="30" autocomplete="given-name" required></div>
-<div><label for="ph">Tu celular (para CoDi)</label><input id="ph" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="10 dígitos" required></div></div>
-<div class="pila"><div><label for="a1">¿A dónde llega el súper?</label><input id="a1" maxlength="120" autocomplete="address-line1" placeholder="Calle y número" required></div>
-<input id="a2" maxlength="120" autocomplete="address-line2" placeholder="Colonia" aria-label="Colonia">
-<div class="par"><input id="c" maxlength="60" autocomplete="address-level2" placeholder="Ciudad" aria-label="Ciudad" required><input id="z" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="Código postal" aria-label="Código postal" required></div>
-<select id="s" autocomplete="address-level1" aria-label="Estado"><option value="">Estado</option></select></div>
-<button class="btn" id="go">Crear mi casa</button>
-<p class="err" id="e" role="alert"></p>
+""" + _CAMPOS + """<p class="err" id="e" role="alert"></p>
 </form></div>
 </section>
 </main>
-""" + _PIE.replace("__PIE_NAV__", '<a href="#como">Cómo funciona</a><a href="#catalogo">Qué hay en la tienda</a><a href="#crear">Crear mi casa</a><a href="/#tiendas">Otras tiendas</a>') + """
+""" + _PIE.replace("__PIE_NAV__", '<a href="#como">Cómo funciona</a><a href="#catalogo">Qué hay en la tienda</a><a href="#crear">Crear mi casa</a><a href="/#crear">Otras tiendas</a>') + """
 <script>
 const SHOP=__SHOP_JSON__;const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
 fetch('/api/super/'+SHOP).then(r=>r.json()).then(d=>{
   const ps=d.products||[];
-  $('cat').innerHTML=ps.length?ps.slice(0,18).map(p=>`<div class="prod">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<i></i>'}<div><b>${esc(p.title)}</b><span class="monto">${money(Math.min(...p.variants.map(v=>+v.price)))}</span></div></div>`).join(''):'<p>La tienda todavía no tiene productos.</p>';
+  const porPasillo={};ps.forEach(p=>(porPasillo[p.type||'']=porPasillo[p.type||'']||[]).push(p));
+  const filas=Object.values(porPasillo),muestra=[];for(let i=0;muestra.length<Math.min(24,ps.length);i++)filas.forEach(f=>{if(f[i]&&muestra.length<24)muestra.push(f[i])});
+  if(ps.length>muestra.length)$('cuantos').textContent='Aquí va una probadita de los '+ps.length+' productos; en la app está todo, por pasillo y con buscador. ';
+  $('cat').innerHTML=ps.length?muestra.map(p=>`<div class="prod">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<i></i>'}<div><b>${esc(p.title)}</b><span class="monto">${money(Math.min(...p.variants.map(v=>+v.price)))}</span></div></div>`).join(''):'<p>La tienda todavía no tiene productos.</p>';
   const s=$('s');Object.entries(d.states||{}).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;s.appendChild(o)});
 }).catch(()=>{$('cat').innerHTML='<p>No se pudo cargar el catálogo. Recarga la página.</p>'});
 $('f').onsubmit=async e=>{e.preventDefault();$('e').textContent='';$('go').disabled=true;
   try{const r=await fetch('/api/super/'+SHOP,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
-    name:$('n').value,person:$('o').value,phone:$('ph').value,address:{address1:$('a1').value,address2:$('a2').value,city:$('c').value,zip:$('z').value,province:$('s').value}})});
+    name:$('nc').value,person:$('o').value,phone:$('ph').value,address:{address1:$('a1').value,address2:$('a2').value,city:$('c').value,zip:$('z').value,province:$('s').value}})});
     const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'No se pudo crear la casa');
     localStorage.setItem('c:'+d.id+':k',d.key);location.href='/c/'+d.id;
   }catch(err){$('e').textContent=err.message;$('go').disabled=false}};
 </script></body></html>"""
 
 _APP = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#0b1736">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#2B1D16">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Súper">
 <title>__NAME__ · Lista del súper</title>
 <meta property="og:title" content="Únete a la lista del súper de «__NAME__»"><meta property="og:description" content="Dile al asistente qué falta y paga tu parte con CoDi. Súper en __SHOP__.">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>__CSS__
+:root{--navy:#2B1D16;--ink:#2B1D16;--muted:#6B5A4E;--line:#E5D3BA;--bg:#FBF3E7;--rosa:#B94B27;--rosa2:#FBE4D8;--verde:#5F6B2D;--verde2:#EDF0D6;--amarillo:#F2C04C;--amar2:#FBEFCF}
 html,body{height:100%}body{background:#efe9e1;overflow:hidden}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;background:var(--bg)}
 .hd{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:12px}
 .hd .ic{width:40px;height:40px;border-radius:50%;background:var(--rosa);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
-.hd .t{flex:1;min-width:0;cursor:pointer}.hd b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd small{color:#b7c0dc;font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .t{flex:1;min-width:0;cursor:pointer}.hd b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd small{color:#DCCBBD;font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd button{background:#ffffff1f;color:#fff;border:0;border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
 .tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
 .tabs button{flex:1;background:none;border:0;padding:12px;font-weight:700;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
@@ -439,10 +459,10 @@ html,body{height:100%}body{background:#efe9e1;overflow:hidden}
 #log{flex:1;overflow-y:auto;padding:14px 12px 6px;background:#efe9e1;-webkit-overflow-scrolling:touch}
 .m{max-width:84%;margin:4px 0;padding:8px 12px;border-radius:16px 16px 16px 4px;background:#fff;font-size:15.5px;line-height:1.4;box-shadow:0 1px 1px #0000000d;white-space:pre-wrap;word-wrap:break-word;width:fit-content}
 .m .n{display:block;font-size:12.5px;font-weight:800;margin-bottom:1px}
-.m.me{margin-left:auto;background:#dcf8c6;border-radius:16px 16px 4px 16px}
-.m.ai{background:#fff;border:1.5px solid #ffd3e8}.m.ai .n{color:var(--rosa)}
-.nt{margin:10px auto;width:fit-content;max-width:92%;text-align:center;background:#fff8;color:#454d63;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:600}
-.nt.ok{background:var(--verde2);color:#05643f}
+.m.me{margin-left:auto;background:#F8E7B0;border-radius:16px 16px 4px 16px}
+.m.ai{background:#fff;border:1.5px solid #EFC2AC}.m.ai .n{color:var(--rosa)}
+.nt{margin:10px auto;width:fit-content;max-width:92%;text-align:center;background:#fff8;color:#5A4A40;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:600}
+.nt.ok{background:var(--verde2);color:#4A5422}
 .typ{display:none;gap:4px;align-items:center}.typ.on{display:flex}.typ i{width:7px;height:7px;border-radius:50%;background:#c9a;animation:b 1.2s infinite}.typ i:nth-child(2){animation-delay:.2s}.typ i:nth-child(3){animation-delay:.4s}
 @keyframes b{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:#efe9e1;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -453,7 +473,7 @@ html,body{height:100%}body{background:#efe9e1;overflow:hidden}
 .cmp button,.cmp label{width:46px;height:46px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;flex:none;margin:0}
 .cmp .snd{background:var(--rosa);color:#fff}.cmp .cam{background:#fff;border:1.5px solid var(--line)}
 #items{flex:1;overflow-y:auto;padding:12px}
-.it{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:8px;box-shadow:0 1px 2px #0b17360d}
+.it{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:8px;box-shadow:0 1px 2px #2B1D160d}
 .it .im{width:54px;height:54px;border-radius:12px;background:#f1ece5 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px}
 .it .w{flex:1;min-width:0}.it .w b{display:block;font-size:15px;line-height:1.25}.it .w span{color:var(--muted);font-size:13px}
 .st{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:12px;padding:3px}
@@ -469,17 +489,21 @@ html,body{height:100%}body{background:#efe9e1;overflow:hidden}
 .sh .av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:none}
 .sh .w{flex:1;min-width:0;font-weight:700}.sh .w small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
 .chip{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px}
-.chip.PAID{background:var(--verde2);color:#05643f}.chip.WAITING{background:var(--amar2);color:#7a5200}.chip.EXPIRED{background:#f0f1f5;color:var(--muted)}
+.chip.PAID{background:var(--verde2);color:#4A5422}.chip.WAITING{background:var(--amar2);color:#7a5200}.chip.EXPIRED{background:#f0f1f5;color:var(--muted)}
 .mini{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--navy)}
 .mini.p{background:var(--rosa);border-color:var(--rosa);color:#fff}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
 .okc{background:var(--verde);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700}.okc button{margin-left:auto;background:#ffffff33;border:0;color:#fff;border-radius:99px;width:28px;height:28px;cursor:pointer}
 #qr{text-align:center}#qr img{width:200px;height:200px}
-.sheet{position:fixed;inset:0;background:#0b173680;display:none;align-items:flex-end;justify-content:center;z-index:40}.sheet.on{display:flex}
+.sheet{position:fixed;inset:0;background:#2B1D1680;display:none;align-items:flex-end;justify-content:center;z-index:40}.sheet.on{display:flex}
 .sheet .card{width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:88dvh;overflow-y:auto}
 .sheet h3{margin:0 0 4px;font-size:22px}.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;cursor:pointer}
 .opt.on{border-color:var(--rosa);background:var(--rosa2)}.opt b{display:block}.opt span{color:var(--muted);font-size:14px}.opt .e{font-size:24px}
 .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.pas{display:flex;gap:6px;overflow-x:auto;margin:10px -4px 0;padding:2px 4px;scrollbar-width:none}.pas::-webkit-scrollbar{display:none}
+.pas button{flex:none;background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:600;color:var(--navy);cursor:pointer}
+.pas button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cg .nada{grid-column:1/-1;color:var(--muted);padding:18px 4px;margin:0}
 .cg .prod .b{padding:10px}.cg .prod h4{font-size:14px}.cg .prod button{border:0;background:var(--rosa);color:#fff;border-radius:10px;padding:9px;font-weight:700;cursor:pointer}
 @media(min-width:900px){.tabs{display:none}.pane{display:flex!important}#pl{max-width:400px;border-left:1px solid var(--line)}}
 </style></head><body>
@@ -505,7 +529,9 @@ html,body{height:100%}body{background:#efe9e1;overflow:hidden}
 <div id="opts"></div><div id="pphone"></div>
 <button class="btn pri full" style="margin-top:16px" id="pgo">Mandar cobros</button><button class="btn ghost full" style="margin-top:8px" id="pno">Todavía no</button><div class="err" id="pe"></div></div></div>
 
-<div class="sheet" id="scat"><div class="card"><h3>Catálogo</h3><div style="color:var(--muted)">Toca para agregar a la lista.</div><div class="cg" id="cg"></div>
+<div class="sheet" id="scat"><div class="card"><h3>Catálogo</h3>
+<input id="cq" type="search" placeholder="Buscar: leche, jabón, tortillas…" aria-label="Buscar en el catálogo" autocomplete="off" style="margin-top:10px">
+<div class="pas" id="cpas"></div><div class="cg" id="cg"></div>
 <button class="btn ghost full" style="margin-top:14px" id="cno">Listo</button></div></div>
 <div class="sheet" id="sst"><div class="card"><h3>¿En qué tienda piden?</h3><div style="color:var(--muted)">Cada tienda guarda su propia lista. Pueden cambiar cuando quieran.</div><div id="stl"></div>
 <a class="lnk" href="/super" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">Ver el directorio de tiendas ↗</a>
@@ -515,7 +541,7 @@ html,body{height:100%}body{background:#efe9e1;overflow:hidden}
 const CID=__CID_JSON__;const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
-const COLORS=['#7c4dff','#0a9d63','#ff7a00','#1e88e5','#c2185b','#00897b','#6d4c41','#5e35b1'];
+const COLORS=['#7c4dff','#5F6B2D','#ff7a00','#1e88e5','#c2185b','#00897b','#6d4c41','#5e35b1'];
 const color=s=>COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const KK='c:'+CID+':k';let key=localStorage.getItem(KK)||'';
 let D=null,P=[],last=0,seen=new Set(),busy=false,fast=0,left=0,listSig='',roundSig='',mode='cada_quien',hideOrder=+localStorage.getItem('c:'+CID+':ho')||0;
@@ -623,9 +649,16 @@ function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onl
 
 // lista
 $('usual').onclick=()=>act('/siempre',{},'↻ Agregué lo de siempre');
-$('addc').onclick=()=>{$('cg').innerHTML=P.map(p=>p.variants.map(v=>`<div class="prod"><div class="img" style="${p.image?`background-image:url('${esc(p.image)}')`:''}">${p.image?'':'🛒'}</div><div class="b"><h4>${esc(p.title)}${v.title?' · '+esc(v.title):''}</h4><div class="price">${money(v.price)}</div><button data-v="${esc(v.id)}">＋ Agregar</button></div></div>`).join('')).join('');
-  $('cg').querySelectorAll('button').forEach(b=>b.onclick=async()=>{b.disabled=true;if(await act('/lista',{variant_id:b.dataset.v,delta:1})){b.textContent='✓ Agregado';setTimeout(()=>{b.textContent='＋ Agregar';b.disabled=false},900)}else b.disabled=false});
-  $('scat').classList.add('on')};
+let PAS='';const norm=t=>String(t||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+function drawCat(){const q=norm($('cq').value.trim());const pas=[...new Set(P.map(p=>p.type||'Otros'))];
+  if(!pas.includes(PAS))PAS=pas[0]||'';
+  $('cpas').innerHTML=q||pas.length<2?'':pas.map(t=>`<button class="${t===PAS?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  $('cpas').querySelectorAll('button').forEach(b=>b.onclick=()=>{PAS=b.dataset.t;drawCat();$('cg').scrollIntoView({block:'nearest'})});
+  const list=P.filter(p=>q?norm(p.title+' '+(p.type||'')).includes(q):(p.type||'Otros')===PAS);
+  $('cg').innerHTML=list.length?list.map(p=>p.variants.map(v=>`<div class="prod"><div class="img" style="${p.image?`background-image:url('${esc(p.image)}')`:''}">${p.image?'':'🛒'}</div><div class="b"><h4>${esc(p.title)}${v.title?' · '+esc(v.title):''}</h4><div class="price">${money(v.price)}</div><button data-v="${esc(v.id)}">＋ Agregar</button></div></div>`).join('')).join(''):'<p class="nada">No encontré nada con ese nombre. Prueba con otra palabra o pídeselo al asistente.</p>';
+  $('cg').querySelectorAll('button').forEach(b=>b.onclick=async()=>{b.disabled=true;if(await act('/lista',{variant_id:b.dataset.v,delta:1})){b.textContent='✓ Agregado';setTimeout(()=>{b.textContent='＋ Agregar';b.disabled=false},900)}else b.disabled=false})}
+$('addc').onclick=()=>{$('cq').value='';drawCat();$('scat').classList.add('on')};
+$('cq').oninput=drawCat;
 $('cno').onclick=()=>$('scat').classList.remove('on');
 
 // pagar
@@ -656,7 +689,8 @@ poll();
 </script></body></html>"""
 
 _MISSING = """<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>No encontrado</title><style>__CSS__ main{max-width:520px;margin:12vh auto;padding:24px;text-align:center}</style></head><body>
+<title>No encontrado</title><style>__CSS__
+:root{--navy:#2B1D16;--ink:#2B1D16;--muted:#6B5A4E;--line:#E5D3BA;--bg:#FBF3E7;--rosa:#B94B27;--rosa2:#FBE4D8;--verde:#5F6B2D;--verde2:#EDF0D6;--amarillo:#F2C04C;--amar2:#FBEFCF} main{max-width:520px;margin:12vh auto;padding:24px;text-align:center}</style></head><body>
 <main><div style="font-size:54px">🛒</div><h1>__MSG__</h1><p style="color:var(--muted)">Revisa que el link esté completo.</p></main></body></html>"""
 
 
