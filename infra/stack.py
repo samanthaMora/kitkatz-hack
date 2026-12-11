@@ -101,12 +101,18 @@ class CodiShopStack(Stack):
         chat_fn = make_fn("WebChatFn", "app.handlers.web_chat.handler", timeout=20)
         door_fn = make_fn("DoorFn", "app.handlers.door.handler", timeout=25)
         group_fn = make_fn("GroupFn", "app.handlers.group.handler", timeout=29)
+        casa_fn = make_fn("CasaFn", "app.handlers.casa.handler", timeout=29)
+        casa_worker_fn = make_fn("CasaWorkerFn", "app.handlers.casa_worker.handler", timeout=120, memory=1024)
 
         # El webhook de WhatsApp responde rápido y delega al agente de forma asíncrona.
         whatsapp_fn.add_environment("AGENT_WORKER_FN", agent_worker_fn.function_name)
         agent_worker_fn.grant_invoke(whatsapp_fn)
         chat_fn.add_environment("AGENT_WORKER_FN", agent_worker_fn.function_name)
         agent_worker_fn.grant_invoke(chat_fn)
+
+        # La app de la casa responde rápido y el asistente (Claude) contesta de forma asíncrona.
+        casa_fn.add_environment("CASA_WORKER_FN", casa_worker_fn.function_name)
+        casa_worker_fn.grant_invoke(casa_fn)
 
         # --- API -------------------------------------------------------------
         api = apigw.HttpApi(
@@ -154,11 +160,17 @@ class CodiShopStack(Stack):
         route("/g/{gid}", [G], group_fn)
         route("/api/g/{gid}", [G], group_fn)
         route("/api/g/{gid}/{action}", [P], group_fn)
+        # La lista del súper de la casa: página de la tienda y app de cada casa
+        route("/super/{shop}", [G], casa_fn)
+        route("/api/super/{shop}", [G, P], casa_fn)
+        route("/c/{cid}", [G], casa_fn)
+        route("/api/c/{cid}", [G], casa_fn)
+        route("/api/c/{cid}/{action}", [P], casa_fn)
         route("/chat", [G], chat_fn)
         route("/chat/{shop}", [G], chat_fn)
         route("/api/chat/{shop}", [G, P], chat_fn)
 
-        for fn in (admin_fn, checkout_fn, pey_webhook_fn, mcp_fn, agent_worker_fn, chat_fn, door_fn, group_fn):
+        for fn in (admin_fn, checkout_fn, pey_webhook_fn, mcp_fn, agent_worker_fn, chat_fn, door_fn, group_fn, casa_fn, casa_worker_fn):
             fn.add_environment("PUBLIC_BASE_URL", api.api_endpoint)
 
         CfnOutput(self, "ApiUrl", value=api.api_endpoint)

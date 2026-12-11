@@ -42,7 +42,7 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;display:none}
 </style></head>
 <body><main>
-<header><div><h1>__APP__ · Pedido en grupo con CoDi</h1><div class="sub">Tus clientes piden juntos y cada quien paga su parte con CoDi. Tú recibes un solo pedido, ya pagado.</div></div>
+<header><div><h1>__APP__ · La lista del súper de la casa</h1><div class="sub">Tus clientes arman su lista platicando con un asistente de IA y cada quien paga su parte con CoDi. Tú recibes un solo pedido, ya pagado.</div></div>
 </header>
 
 <section class="grid g4" id="stats">
@@ -53,7 +53,7 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 </section>
 <div class="sub" style="margin:6px 2px 18px">*Contra una comisión típica de tarjeta en México (3.6% + $3 + IVA).</div>
 
-<div class="card" style="margin-bottom:16px"><h2>🛍️ Tu página de pedidos en grupo</h2><div class="sub" style="margin:-6px 0 10px">Compártela en tus redes o ponla en tu tienda. Ahí tus clientes crean un pedido en grupo y comparten el link.</div><div id="gstore"></div><div id="groups" style="margin-top:12px"><div class="empty">Cargando…</div></div></div>
+<div class="card" style="margin-bottom:16px"><h2>🛒 Tu página: el súper de la casa</h2><div class="sub" style="margin:-6px 0 10px">Compártela en tus redes o ponla en tu tienda. Ahí cada familia o depa crea su lista compartida con el asistente y pide cuando quiere.</div><div id="gstore"></div><div id="groups" style="margin-top:12px"><div class="empty">Cargando…</div></div></div>
 
 <section class="grid g2">
 <div class="card"><h2>Pagos recientes</h2><div id="payments"><div class="empty">Cargando…</div></div></div>
@@ -71,7 +71,7 @@ button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 <script>
 const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n||0));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CH={grupo:'Pedido en grupo',checkout:'Checkout',puerta:'En la puerta',whatsapp:'WhatsApp',web:'Chat web',mcp:'Asistente IA'};
+const CH={grupo:'Súper de la casa',checkout:'Checkout',puerta:'En la puerta',whatsapp:'WhatsApp',web:'Chat web',mcp:'Asistente IA'};
 let data=null;
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
 async function api(path,opts={}){const token=await shopify.idToken();const r=await fetch(path,{...opts,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Error');return j}
@@ -81,16 +81,16 @@ document.getElementById('s-total').textContent=fmt(s.paid_total);
 document.getElementById('s-count').textContent=s.paid_count;
 document.getElementById('s-fees').textContent=fmt(s.fees_saved);
 document.getElementById('s-ch').innerHTML=Object.entries(s.by_channel).filter(([k,v])=>v||k==='grupo').map(([k,v])=>`${CH[k]}: <b>${v}</b>`).join('<br>');
-document.getElementById('gstore').innerHTML=`<div class="row" style="align-items:center"><span class="copy" style="flex:3" onclick="copy('${d.urls.group_store}')">${esc(d.urls.group_store)}</span><button style="flex:0 0 auto" onclick="window.open('${d.urls.group_store}','_blank')">Abrir mi página ↗</button></div>`;
-const gs=d.groups||[];document.getElementById('groups').innerHTML=!gs.length?'<div class="empty">Aún no hay pedidos en grupo. Abre tu página y crea uno de prueba.</div>':
-`<table><tr><th>Grupo</th><th>Pagaron</th><th>Juntado</th><th>Estado</th><th></th></tr>${gs.map(g=>`<tr><td><b>${esc(g.title)}</b><div class="sub">Organiza ${esc(g.organizer)}</div></td><td>${esc(g.paid_count||0)}</td><td>${fmt(g.paid_total||0)}</td><td>${g.status==='CLOSED'?`<span class="pill ok">Pedido ${esc(g.order_name||'')}</span>`:'<span class="pill pend">Abierto</span>'}${g.late_payments?' <span class="pill no">Pago tardío: devolver</span>':''}</td><td><button class="sec" onclick="window.open('${u0}/g/${esc(g.gid)}','_blank')">Ver ↗</button></td></tr>`).join('')}</table>`;
+document.getElementById('gstore').innerHTML=`<div class="row" style="align-items:center"><span class="copy" style="flex:3" onclick="copy('${d.urls.super_store}')">${esc(d.urls.super_store)}</span><button style="flex:0 0 auto" onclick="window.open('${d.urls.super_store}','_blank')">Abrir mi página ↗</button></div>`;
+const gs=d.groups||[];document.getElementById('groups').innerHTML=!gs.length?'<div class="empty">Aún no hay pedidos. Abre tu página, crea una casa de prueba y pide el súper.</div>':
+`<table><tr><th>Pedido</th><th>Pagaron</th><th>Juntado</th><th>Estado</th><th></th></tr>${gs.map(g=>`<tr><td><b>${esc(g.title)}</b><div class="sub">Lo pidió ${esc(g.organizer)}</div></td><td>${esc(g.paid_count||0)}</td><td>${fmt(g.paid_total||0)}</td><td>${g.status==='CLOSED'?`<span class="pill ok">Pedido ${esc(g.order_name||'')}</span>`:g.status==='CANCELLED'?'<span class="pill ch">Cancelado</span>':'<span class="pill pend">Pagándose</span>'}${g.late_payments?' <span class="pill no">Pago tardío: devolver</span>':''}</td><td></td></tr>`).join('')}</table>`;
 const p=d.payments;document.getElementById('payments').innerHTML=!p.length?'<div class="empty">Aún no hay cobros. ¡Haz tu primera venta con CoDi!</div>':
 `<table><tr><th>Pedido</th><th>Canal</th><th>Monto</th><th>Estado</th><th>Confirmación</th></tr>${p.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="sub">${esc((x.items||[]).join(', '))}</div></td><td><span class="pill ch">${CH[x.channel]||esc(x.channel)}</span></td><td>${fmt(x.amount)}</td><td>${x.status==='PAID'?'<span class="pill ok">Pagado</span>':'<span class="pill pend">Pendiente</span>'}</td><td>${x.seconds_to_pay!=null?esc(x.seconds_to_pay)+' s':'—'}</td></tr>`).join('')}</table>`;
 const u=d.urls,st=d.setup;const step=(done,title,body)=>`<div class="step"><div class="dot ${done?'done':''}">${done?'✓':''}</div><div><b>${title}</b><div class="sub">${body}</div></div></div>`;
 document.getElementById('setup').innerHTML=
 step(st.pey_api_key,'API key de pey',st.pey_api_key?`Conectada (${st.pey_key_source}).`:'Pégala en Ajustes. Se crea en portal.pey.mx → Developer.')+
 step(st.pey_webhook_secret,'Webhook de pey',`En portal.pey.mx → Developer → ⚙️ de tu API key, registra:<br><span class="copy" onclick="copy('${u.pey_webhook}')">${esc(u.pey_webhook)}</span>`)+
-step((d.groups||[]).length>0,'Tu primer pedido en grupo',`Abre <span class="copy" onclick="copy('${u.group_store}')">${esc(u.group_store)}</span>, crea un grupo y comparte el link. Cada quien paga su parte con CoDi y al cerrar recibes un solo pedido pagado en Shopify.`);
+step((d.groups||[]).length>0,'Tu primer súper',`Abre <span class="copy" onclick="copy('${u.super_store}')">${esc(u.super_store)}</span>, crea una casa, dile al asistente qué falta y pide. Cada quien paga su parte con CoDi y recibes un solo pedido pagado en Shopify.`);
 const f=document.getElementById('settings');if(!f.dataset.loaded){for(const[k,v]of Object.entries(d.settings)){if(f.elements[k])f.elements[k].value=v||''}f.dataset.loaded='1'}}
 async function load(){try{render(await api('/api/admin/overview'))}catch(e){toast(e.message)}}
 async function saveSettings(ev){ev.preventDefault();const body=Object.fromEntries(new FormData(ev.target).entries());try{const d=await api('/api/admin/settings',{method:'POST',body:JSON.stringify(body)});ev.target.dataset.loaded='';render(d);toast('Ajustes guardados ✓')}catch(e){toast(e.message)}return false}
@@ -170,44 +170,47 @@ _PRIVACY_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8
 <style>body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1f2533}
 h1{font-size:28px}h2{font-size:19px;margin-top:28px}small{color:#667}</style></head><body>
 <h1>Aviso de privacidad de __APP__</h1>
-<p>__APP__ permite a tiendas en línea que usan Shopify recibir <b>pedidos en grupo</b>: varias personas arman un solo pedido y cada una paga su parte con CoDi (Banco de México) desde la app de su banco. Este aviso explica qué datos tratamos cuando alguien crea un pedido en grupo, se une a uno o compra en una tienda que usa __APP__.</p>
+<p>__APP__ es una app web con la que las personas que viven juntas comparten <b>la lista del súper de su casa</b>: le dicen a un asistente de inteligencia artificial qué falta, piden en una tienda en línea que usa Shopify y cada quien paga su parte con CoDi (Banco de México) desde la app de su banco. Este aviso explica qué datos tratamos cuando alguien crea una casa, se une a una o hace un pedido.</p>
 
 <h2>Qué datos tratamos</h2>
 <ul>
-<li><b>De quien organiza un pedido en grupo:</b> su nombre, el nombre del pedido y la dirección de entrega (calle y número, colonia, ciudad, estado y código postal).</li>
-<li><b>De cada persona que se une:</b> el nombre que escribe, los productos que elige, el monto de su parte y el número de celular al que se envía su cobro CoDi.</li>
-<li><b>Estado de cada pago</b> (pendiente o pagado), su monto y la hora en que se confirmó.</li>
-<li><b>Llaves de acceso</b> que se guardan en el navegador de cada persona para reconocerla en su pedido. En nuestros servidores solo guardamos una huella cifrada (hash) de esas llaves.</li>
+<li><b>De la casa:</b> el nombre que le ponen y la dirección de entrega (calle y número, colonia, ciudad, estado y código postal).</li>
+<li><b>De cada persona:</b> el nombre que escribe y el número de celular al que se envían sus cobros CoDi.</li>
+<li><b>El chat de la casa:</b> los mensajes que escriben al asistente y las fotos de listas que le mandan.</li>
+<li><b>La lista y los pedidos:</b> qué productos agregó cada quien, el monto de la parte de cada persona y el estado de su pago (pendiente o pagado).</li>
+<li><b>Llaves de acceso</b> que se guardan en el navegador de cada persona para reconocerla. En nuestros servidores solo guardamos una huella cifrada (hash) de esas llaves.</li>
 </ul>
 <p>__APP__ <b>no recibe ni guarda</b> datos de tarjetas, contraseñas, CLABEs ni claves bancarias. Cada persona aprueba su pago en la app de su propio banco.</p>
 
 <h2>Quién ve qué</h2>
 <ul>
-<li><b>Las personas del grupo</b> (quien tenga el link) ven el nombre de cada participante, lo que eligió, su monto y si ya pagó.</li>
-<li><b>Solo quien organiza y la tienda</b> ven la dirección de entrega completa.</li>
-<li><b>Nadie del grupo</b> ve el celular de otra persona. Cada quien ve solo los últimos 4 dígitos del suyo.</li>
+<li><b>Las personas de la casa</b> (quien tenga el link y se una) ven el chat, la lista, quién agregó cada producto, el monto de cada parte y quién ya pagó.</li>
+<li><b>La dirección de entrega</b> la ven las personas de la casa y la tienda.</li>
+<li><b>Nadie ve el celular de otra persona.</b> Cada quien ve solo los últimos 4 dígitos del suyo.</li>
 </ul>
 
 <h2>Para qué los usamos</h2>
-<p>Únicamente para armar el pedido en grupo, enviar a cada persona la solicitud de cobro CoDi de su parte, confirmar los pagos y entregar a la tienda un solo pedido pagado con lo de cada quien. No vendemos datos ni los usamos para publicidad.</p>
+<p>Únicamente para mantener la lista compartida, generar las respuestas del asistente, enviar a cada persona la solicitud de cobro CoDi de su parte, confirmar los pagos y entregar a la tienda un solo pedido pagado. No vendemos datos ni los usamos para publicidad.</p>
 
 <h2>Con quién se comparten</h2>
 <ul>
-<li><b>La tienda</b> donde se hace el pedido (vía Shopify): recibe el pedido con los productos, el nombre de cada participante, el desglose de lo que pagó cada quien y la dirección de entrega.</li>
+<li><b>Anthropic</b> (Claude): procesa los mensajes del chat, las fotos de listas, los nombres de las personas de la casa y la lista actual para generar las respuestas del asistente. No recibe celulares ni direcciones.</li>
+<li><b>La tienda</b> donde se hace el pedido (vía Shopify): recibe el pedido con los productos, el nombre de quien pidió cada cosa, lo que pagó cada quien y la dirección de entrega.</li>
 <li><b>pey</b>, proveedor de cobros CoDi: recibe el celular y el monto para generar y confirmar cada cobro.</li>
 <li><b>Amazon Web Services</b>, donde se aloja el servicio.</li>
 </ul>
 
 <h2>Cuánto tiempo los conservamos</h2>
 <ul>
-<li>El <b>celular completo</b> se guarda solo hasta que la persona paga; después conservamos únicamente sus últimos 4 dígitos.</li>
-<li>Los <b>pedidos en grupo</b> y los datos de sus participantes se borran automáticamente 60 días después de crearse.</li>
+<li>Las <b>fotos de listas</b> se borran automáticamente a las 24 horas.</li>
+<li>El <b>celular</b> de cada persona se conserva mientras exista la casa, para poder enviarle sus siguientes cobros.</li>
+<li>La <b>casa completa</b> (chat, lista, personas) se borra automáticamente 180 días después de crearse, y el detalle de cada pedido a los 60 días.</li>
 <li>El pedido que recibe la tienda queda en su cuenta de Shopify según sus propias políticas.</li>
 <li>Cuando una tienda desinstala la app, dejamos de acceder a sus datos.</li>
 </ul>
 
 <h2>Otras funciones de __APP__</h2>
-<p>Algunas tiendas también usan __APP__ para cobrar con CoDi al terminar la compra en su checkout, al entregar el paquete (pago al recibir) o mediante un asistente de inteligencia artificial por chat web o WhatsApp. En esos casos tratamos además: el celular al que se envía el cobro (el de pago al recibir se guarda solo hasta que se paga) y los mensajes de la conversación, que procesa <b>Anthropic</b> (Claude) para generar las respuestas y que se envían por <b>Meta / WhatsApp</b> o Twilio. El historial de conversación se borra 7 días después del último mensaje.</p>
+<p>Algunas tiendas también usan __APP__ para recibir pedidos en grupo sin asistente, para cobrar con CoDi al terminar la compra en su checkout, al entregar el paquete (pago al recibir) o mediante un asistente por chat web o WhatsApp. En esos casos tratamos los mismos tipos de datos: nombre, productos, celular para el cobro (que en estas funciones se guarda solo hasta que se paga) y, si hay conversación, los mensajes, que procesa Anthropic y que pueden enviarse por Meta / WhatsApp o Twilio. El historial de esas conversaciones se borra 7 días después del último mensaje.</p>
 
 <h2>Tus derechos</h2>
 <p>Puedes pedir acceso, corrección o eliminación de tus datos a la tienda donde hiciste el pedido, por sus canales de contacto. La tienda nos hará llegar la solicitud y la atenderemos.</p>
@@ -220,8 +223,8 @@ def privacy_page() -> str:
 
 
 _HOME_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>__APP__ · Pedido en grupo con CoDi</title>
-<meta name="description" content="__APP__: pedidos en grupo para tiendas Shopify en México. Cada quien elige lo suyo y paga su parte con CoDi; la tienda recibe un solo pedido, ya pagado.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>__APP__ · La lista del súper de tu casa, con IA y CoDi</title>
+<meta name="description" content="__APP__: la lista del súper compartida de tu casa. Díganle al asistente de IA qué falta, pidan en una tienda Shopify y cada quien paga su parte con CoDi.">
 <style>body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2533;background:#fbf7f2}
 .w{max-width:920px;margin:0 auto;padding:56px 24px}h1{font-size:46px;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}h1 em{font-style:normal;color:#e4007c}
 .lead{font-size:20px;color:#4a5268;margin:0 0 28px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
@@ -230,19 +233,19 @@ _HOME_TEMPLATE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 .hero h2{margin:0 0 10px;font-size:22px}.hero ol{margin:0;padding-left:22px;color:#d5dbef;font-size:18px}.hero b{color:#ffc72c}
 .cta{display:inline-block;background:#e4007c;color:#fff;font-weight:700;padding:14px 22px;border-radius:14px;text-decoration:none;margin:0 0 30px}
 footer{margin-top:48px;color:#778;font-size:14px}a{color:#2453d4}</style></head><body><div class="w">
-<h1>Pidan juntos.<br><em>Cada quien paga lo suyo.</em></h1>
-<p class="lead">Con __APP__, cualquier tienda Shopify en México tiene su página de <b>pedidos en grupo</b>: la oficina, la familia o los vecinos arman un solo pedido, y a cada quien le llega <b>su cobro CoDi</b> a la app de su banco.</p>
-<a class="cta" href="/grupo/kitkatz-qqxbczsy">Ver la tienda de demostración →</a>
-<div class="hero"><h2>🛍️ Así funciona</h2><ol>
-<li>Alguien crea el pedido en la página de la tienda y comparte el link en el grupo de WhatsApp.</li>
-<li>Cada quien abre el link, sin instalar nada, y elige lo suyo.</li>
-<li>Le llega <b>el cobro CoDi de su parte</b> a su app bancaria y lo aprueba con su huella.</li>
-<li>Todos ven en vivo quién ya pagó: <b>✅ Ana · ✅ Luis · ⏳ Caro</b>.</li>
-<li>Se cierra y la tienda recibe <b>un solo pedido, ya pagado</b>, con lo de cada quien separado.</li></ol></div>
+<h1>La lista del súper de tu casa, <em>platicando.</em></h1>
+<p class="lead">Con __APP__, quienes viven juntos comparten una sola lista del súper con un <b>asistente de inteligencia artificial</b>. Cualquiera escribe "se acabó la leche" y queda apuntado. Cuando quieren, piden en su tienda y a cada quien le llega <b>su cobro CoDi</b> a la app de su banco.</p>
+<a class="cta" href="/super/kitkatz-qqxbczsy">Probar con la tienda de demostración →</a>
+<div class="hero"><h2>🛒 Así funciona</h2><ol>
+<li>Crean su casa y comparten el link. Se abre desde el celular, sin descargar nada.</li>
+<li>Cualquiera le dice al asistente qué falta, por escrito o con <b>foto de la lista del refri</b>.</li>
+<li>El asistente encuentra los productos reales de la tienda y mantiene <b>una sola lista</b>.</li>
+<li>Al pedir eligen: uno paga todo, parejo o cada quien lo suyo. Llega <b>el cobro CoDi</b> al banco de cada quien.</li>
+<li>Cuando todos aprueban, la tienda recibe <b>un solo pedido, ya pagado</b>. La próxima vez: "lo de siempre".</li></ol></div>
 <div class="grid">
-<div class="c"><h3>💸 Nadie pone por los demás</h3><p>Se acabó pagar todo y luego perseguir a cada quien con "¿me pasas tus $180?".</p></div>
-<div class="c"><h3>🔔 El cobro llega solo</h3><p>Sin pasar CLABEs ni revisar capturas: el banco confirma cada pago CoDi al instante.</p></div>
-<div class="c"><h3>📦 Un solo envío</h3><p>La tienda vende más por pedido y el grupo paga un solo envío, sin comisiones de tarjeta.</p></div>
+<div class="c"><h3>🧾 Adiós al papelito del refri</h3><p>La lista vive en el celular de todos y se arma sola con lo que van diciendo.</p></div>
+<div class="c"><h3>💸 Nadie persigue a nadie</h3><p>Sin pasar CLABEs ni revisar capturas: el banco confirma cada pago CoDi al instante.</p></div>
+<div class="c"><h3>🏪 Para cualquier tienda Shopify</h3><p>El súper, la tiendita o la cremería reciben pedidos más grandes, ya pagados y sin comisiones de tarjeta.</p></div>
 </div>
 <footer>__APP__ · Proyecto para el Hackatón México 2026 · <a href="/privacy">Aviso de privacidad</a></footer>
 </div></body></html>"""

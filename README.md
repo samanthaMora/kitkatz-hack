@@ -1,74 +1,79 @@
-# Cobrito · Pedido en grupo con CoDi
+# Cobrito · La lista del súper de la casa, con IA y CoDi
 
-**Pidan juntos. Cada quien paga lo suyo.**
+**La lista del súper de tu casa, platicando.**
 
-En la oficina, la familia o con los vecinos, siempre hay alguien que junta el pedido de todos, lo paga con su dinero y luego persigue a cada quien: *"¿me pasas tus $180?"*. Cobrito le da a cualquier tienda Shopify en México una página de **pedidos en grupo**: cada persona elige lo suyo y recibe **su propio cobro CoDi** en la app de su banco. La tienda recibe **un solo pedido, ya pagado**.
+En toda casa (familia, roomies, pareja) la lista del súper vive en un papelito en el refri o regada en un chat. Alguien la junta, hace el pedido, paga todo y luego persigue a cada quien: *"¿me pasas tu parte?"*, *"te mando mi CLABE"*.
+
+Cobrito es una app web donde quienes viven juntos comparten **una sola lista** con un **asistente de inteligencia artificial**. Cualquiera escribe *"se acabó la leche"* y queda apuntado. Cuando quieren, piden en una tienda Shopify y a cada quien le llega **su cobro CoDi** a la app de su banco. La tienda recibe **un solo pedido, ya pagado**.
 
 ## Cómo funciona
 
-1. **Alguien crea el pedido** en la página de la tienda (`/grupo/<tienda>`), escribe a dónde se envía y comparte el link en el grupo de WhatsApp.
-2. **Cada quien abre el link** sin instalar nada, elige sus productos del catálogo real de Shopify y escribe su nombre y celular.
-3. **Le llega el cobro CoDi de su parte** a su app bancaria, con 6 minutos para aprobarlo. Quien abrió el link en la computadora puede pagar con QR.
-4. **Todos ven en vivo quién ya pagó**: ✅ Ana · ✅ Luis · ⏳ Caro.
-5. **Quien organiza cierra el pedido** y Shopify recibe un solo pedido pagado. Cada producto dice para quién es y la nota del pedido trae el desglose. Lo de quien no pagó se queda fuera y no se le cobra nada.
+1. **Creas tu casa** en la página de la tienda (`/super/<tienda>`) y compartes el link. Se abre desde el celular como una app, sin descargar nada.
+2. **Cualquiera le dice al asistente qué falta**: *"se acabó la leche y el huevo"*, *"agrega lo del desayuno"*, *"mejor dos"*, o le manda **foto de la lista escrita a mano**. Claude entiende, encuentra los productos reales del catálogo de Shopify y mantiene la lista compartida. También se puede agregar a mano.
+3. **Al pedir, eligen cómo pagar**: una persona paga todo, parejo entre todos o cada quien lo suyo.
+4. **A cada quien le llega su cobro CoDi** a su app bancaria, con 6 minutos para aprobarlo. Todos ven en vivo quién ya pagó.
+5. **Cuando todos aprueban, el pedido sale solo**: Shopify recibe un pedido pagado, con quién pidió cada cosa. La próxima vez basta decir *"lo de siempre"*.
 
 **Por qué CoDi:** la tienda le cobra directo al banco de cada persona con solo su número de celular, y el pago se confirma en segundos. Nadie pone dinero por los demás, nadie pasa CLABEs y nadie revisa capturas de transferencias.
 
+**La IA nunca toca el dinero:** el asistente solo puede agregar o quitar productos de la lista. El pago lo inicia una persona con un botón y cada quien lo aprueba en su banco.
+
 ## Pruébalo
 
-- Tienda de demostración: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/grupo/kitkatz-qqxbczsy
+- Tienda de demostración: https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/super/kitkatz-qqxbczsy
 - Se necesita una app bancaria con CoDi. En la tienda de demostración todos los productos cuestan $0.01, así que se puede probar con pagos reales.
-- Para simular a varias personas, abre el link del grupo en otro celular o en una ventana privada.
+- Para simular a varias personas, abre el link de la casa en otro celular o en una ventana privada y únete con otro nombre.
 
 ## Para la tienda
 
-- **Panel dentro de Shopify Admin**: el link de su página, los grupos con su avance y los pagos recibidos.
-- **Botón "Pedir en grupo"** para la tienda en línea (extensión de tema): un botón flotante y un bloque para la página de producto.
-- Precios de la tienda y sin comisiones de tarjeta.
+- **Panel dentro de Shopify Admin**: el link de su página, los pedidos con su avance y los pagos recibidos.
+- **Botón para la tienda en línea** (extensión de tema) que lleva a "el súper de la casa".
+- Pedidos más grandes, ya pagados y sin comisiones de tarjeta.
 
 ## Arquitectura
 
 ```
-Navegador ──► API Gateway (HTTP API) ──► Lambda (Python 3.12) ──► DynamoDB
-                                           │        ▲
-                        Shopify Admin API ◄┘        │ webhook firmado
-                                           pey (CoDi) ┘
+App web ──► API Gateway (HTTP API) ──► Lambda (Python 3.12) ──► DynamoDB
+                                         │   │        ▲
+                                         │   └─► Lambda del asistente ──► Claude (Anthropic API)
+                      Shopify Admin API ◄┘            │ webhook firmado
+                                             pey (CoDi) ┘
 ```
 
 - **AWS CDK (Python)**: toda la infraestructura (`infra/stack.py`).
-- **API Gateway + AWS Lambda (Python 3.12, arm64)**: una función por área (`backend/app/handlers/`). El pedido en grupo vive en `group.py`.
+- **API Gateway + AWS Lambda (Python 3.12, arm64)**: `backend/app/handlers/`. La app de la casa vive en `casa.py`; el asistente corre aparte en `casa_worker.py` para que la app responda al instante.
 - **DynamoDB** (tabla única):
-  - `GROUP#<id> / META`: el grupo (tienda, título, quién organiza, dirección, estado).
-  - `GROUP#<id> / M#<persona>`: lo que eligió cada persona, su monto y el estado de su cobro.
-  - `SHOP#<tienda> / GRP#<id>`: índice para el panel de la tienda.
-- **pey (CoDi)**: cobro a la app bancaria (`/codi/pn`) o QR (`/codi/qr`). El webhook de pey, con firma Standard Webhooks, confirma cada pago. Si un webhook se pierde, la página concilia consultando el estado en pey.
-- **Shopify**: app con token exchange. Al cerrar el grupo se crea un borrador de pedido con lo de quienes pagaron (`draftOrderCreate`) y se completa como pagado (`draftOrderComplete`).
-- **Secrets Manager**: llaves de Shopify y pey.
+  - `CASA#<id>`: la casa, sus personas, los productos de la lista (con quién pidió cada uno), el chat compartido y las fotos (que se borran en 24 h).
+  - `GROUP#<id>`: cada ronda de pago, con la parte de cada persona y el estado de su cobro.
+- **Claude (Anthropic API)**: recibe el catálogo, la lista actual y los últimos mensajes del chat, y responde usando tres herramientas estrictas: agregar, quitar y "lo de siempre". Lee fotos de listas escritas a mano.
+- **pey (CoDi)**: cobro a la app bancaria (`/codi/pn`) o QR (`/codi/qr`). El webhook de pey, con firma Standard Webhooks, confirma cada pago. Si un webhook se pierde, la app concilia consultando el estado en pey.
+- **Shopify**: app con token exchange. Cuando todos pagan se crea un borrador de pedido (`draftOrderCreate`) y se completa como pagado (`draftOrderComplete`).
+- **Secrets Manager**: llaves de Shopify, pey y Anthropic.
 
 ## Seguridad
 
-- **Precios:** el monto de cada persona se calcula en el servidor con los precios de Shopify. El navegador nunca manda precios.
-- **Llaves de acceso:**
-  - El link del grupo se puede compartir.
-  - Cerrar el pedido requiere la llave de quien organiza, que se guarda solo en su navegador; en la base de datos solo queda su hash.
-  - Cada persona tiene su propia llave para reenviar su cobro.
-- **Cobros que siguen activos:** no se puede cerrar el pedido mientras alguien tiene un cobro vigente. Si alguien paga después del cierre, el pago queda marcado en el panel para devolverlo.
-- **Pagos repetidos:** cada pago se procesa una sola vez aunque el webhook de pey llegue repetido.
-- **Límites de uso:** máximo 4 cobros por celular por hora y 40 personas por grupo.
+- **Precios:** los montos se calculan en el servidor con los precios de Shopify. Ni el navegador ni el asistente mandan precios.
+- **El asistente no puede cobrar:** sus herramientas solo modifican la lista, y solo con productos que existen en el catálogo.
+- **La lista se bloquea mientras se paga**, para que el pedido sea exactamente lo que se cobró.
+- **Llaves de acceso:** cada persona tiene una llave guardada en su navegador; en la base de datos solo queda su hash.
+- **Pagos repetidos o tardíos:** cada pago se procesa una sola vez aunque el webhook llegue repetido. Si alguien paga después de que el pedido se canceló o cerró, el pago queda marcado en el panel para devolverlo.
+- **Límites de uso:** mensajes y fotos por casa por día, 10 cobros por celular por hora y 12 personas por casa.
 - **Datos personales:**
-  - Al resto del grupo solo se le muestra el nombre de cada persona y lo que eligió. La dirección la ven quien organiza y la tienda.
-  - El celular completo se guarda solo hasta que la persona paga; después quedan sus últimos 4 dígitos.
-  - Los grupos se borran solos a los 60 días.
+  - Nadie ve el celular de otra persona.
+  - Claude no recibe celulares ni direcciones.
+  - Las fotos se borran a las 24 horas y la casa completa a los 180 días.
 
 ## Estructura
 
 ```
 backend/   código de las Lambdas (app/) y pruebas (tests/)
-  app/groups.py        lógica del pedido en grupo
-  app/group_pages.py   página de la tienda y página del grupo
-  app/handlers/group.py
+  app/casa.py          casa, personas, lista compartida, chat y pagos
+  app/casa_agent.py    el asistente (Claude) y sus herramientas
+  app/casa_pages.py    página de la tienda y app de la casa
+  app/groups.py        motor de cobros por persona y pedido único en Shopify
+  app/handlers/        casa.py (API), casa_worker.py (asistente), pey_webhook.py…
 infra/     stack de AWS CDK
-cobrito/   app de Shopify: extensión de la página de gracias y botón "Pedir en grupo"
+cobrito/   app de Shopify: extensión de la página de gracias y botón para la tienda
 scripts/   capa de dependencias, captura de llaves, catálogo de demostración
 ```
 
@@ -91,10 +96,10 @@ Después, en el portal de pey registra el webhook `https://<api>/webhooks/pey/<t
 cd backend && TABLE_NAME=x AWS_DEFAULT_REGION=us-east-1 ../.venv/bin/python -m pytest -q tests
 ```
 
-Las pruebas cubren el flujo completo del grupo: precios desde el catálogo, cobro, pago parcial y duplicado, bloqueo del cierre con cobros activos, pedido único con lo de cada quien y pago tardío.
+Las pruebas cubren la lista compartida, el pago parejo y por persona, el bloqueo de la lista mientras se paga, el pedido automático al pagar todos, "lo de siempre", la cancelación y las herramientas del asistente.
 
 ## Otros componentes del repositorio
 
-El proyecto reutiliza piezas construidas antes durante el hackatón: cobro CoDi en el checkout de Shopify (página de gracias), vendedora con IA (Claude) por chat web y WhatsApp, conector MCP para asistentes de IA y pago al recibir con CoDi. Ese código sigue en el repositorio, pero el producto que se presenta es **Pedido en grupo**.
+El proyecto reutiliza piezas construidas antes durante el hackatón: pedidos en grupo sin asistente (`/grupo/<tienda>`), cobro CoDi en el checkout de Shopify (página de gracias), vendedora con IA por chat web y WhatsApp, conector MCP para asistentes de IA y pago al recibir con CoDi. Ese código sigue en el repositorio, pero el producto que se presenta es **la lista del súper de la casa**.
 
 Proyecto para el Hackatón México 2026.

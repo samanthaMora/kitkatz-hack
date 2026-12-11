@@ -1,21 +1,21 @@
 {%- assign tienda = shop.permanent_domain | remove: '.myshopify.com' -%}
 <div style="margin:14px 0">
-  <a href="https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/grupo/{{ tienda }}"
+  <a href="https://sm0el0cj3j.execute-api.us-east-1.amazonaws.com/super/{{ tienda }}"
      style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;
      background:#fff;color:{{ block.settings.color }};border:2px solid {{ block.settings.color }};
      font-weight:700;font-size:16px;padding:14px 18px;border-radius:12px;text-decoration:none">
-    🛍️ {{ block.settings.texto }}
+    🛒 {{ block.settings.texto }}
   </a>
   <p style="margin:6px 0 0;font-size:13px;opacity:.75;text-align:center">{{ block.settings.ayuda }}</p>
 </div>
 
 {% schema %}
 {
-  "name": "Pedir en grupo",
+  "name": "Súper de la casa",
   "target": "section",
   "settings": [
-    { "type": "text", "id": "texto", "label": "Texto del botón", "default": "Pedir en grupo y pagar mi parte" },
-    { "type": "text", "id": "ayuda", "label": "Texto de ayuda", "default": "Cada quien paga lo suyo con CoDi. Un solo envío." },
+    { "type": "text", "id": "texto", "label": "Texto del botón", "default": "Hacer la lista del súper de mi casa" },
+    { "type": "text", "id": "ayuda", "label": "Texto de ayuda", "default": "Con asistente de IA. Cada quien paga su parte con CoDi." },
     { "type": "color", "id": "color", "label": "Color", "default": "#e4007c" }
   ]
 }

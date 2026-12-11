@@ -30,6 +30,7 @@ MAX_LINES = 15
 MAX_QTY = 20
 CATALOG_TTL = 120
 GROUP_TTL_DAYS = 60
+MAX_PUSH_PER_PHONE_PER_HOUR = 10
 
 # Códigos de estado de Shopify para México.
 STATES = {
@@ -123,12 +124,8 @@ def _line_text(line: dict) -> str:
 
 # --- Crear y leer ------------------------------------------------------------------
 
-def create(shop: str, body: dict) -> tuple[str, str]:
-    title = _clean(body.get("title"), 60) or "Pedido en grupo"
-    organizer = _clean(body.get("organizer"), 40)
-    if not organizer:
-        raise GroupError(400, "Escribe tu nombre", "missing_name")
-    addr = body.get("address") or {}
+def clean_address(addr: dict | None) -> dict:
+    addr = addr or {}
     address = {
         "address1": _clean(addr.get("address1"), 120),
         "address2": _clean(addr.get("address2"), 120),
@@ -140,20 +137,54 @@ def create(shop: str, body: dict) -> tuple[str, str]:
         raise GroupError(400, "Completa la dirección de entrega: calle y número, ciudad y código postal", "address")
     if address["province"] not in STATES:
         address["province"] = ""
+    return address
+
+
+def address_text(a: dict) -> str:
+    return ", ".join(x for x in [a.get("address1"), a.get("address2"), a.get("city"),
+                                 STATES.get(a.get("province"), ""), a.get("zip")] if x)
+
+
+def require_codi(shop: str) -> None:
     api_key, secret = payments.pey_credentials(shop)
     if not (api_key and secret):
         raise GroupError(409, "Esta tienda todavía no activa sus cobros CoDi", "not_ready")
+
+
+def create_raw(shop: str, title: str, organizer: str, address: dict, **extra) -> tuple[str, str]:
     gid = pysecrets.token_urlsafe(8)
     admin_key = pysecrets.token_urlsafe(18)
     now = int(time.time())
     ttl = now + GROUP_TTL_DAYS * 86400
     db.put({
         "pk": _pk(gid), "sk": "META", "gid": gid, "shop": shop, "title": title, "organizer": organizer,
-        "address": address, "admin_hash": _hash(admin_key), "status": OPEN, "created_at": now, "ttl": ttl,
+        "address": address, "admin_hash": _hash(admin_key), "status": OPEN, "created_at": now, "ttl": ttl, **extra,
     })
     db.put({"pk": f"SHOP#{shop}", "sk": f"GRP#{gid}", "gid": gid, "title": title, "organizer": organizer,
             "created_at": now, "status": OPEN, "paid_count": 0, "paid_total": Decimal("0"), "ttl": ttl})
     return gid, admin_key
+
+
+def create(shop: str, body: dict) -> tuple[str, str]:
+    title = _clean(body.get("title"), 60) or "Pedido en grupo"
+    organizer = _clean(body.get("organizer"), 40)
+    if not organizer:
+        raise GroupError(400, "Escribe tu nombre", "missing_name")
+    address = clean_address(body.get("address"))
+    require_codi(shop)
+    return create_raw(shop, title, organizer, address)
+
+
+def add_member(group: dict, mid: str, name: str, key_hash: str, lines: list[dict], amount: Decimal,
+               phone: str = "") -> dict:
+    """Agrega a una persona con su parte ya calculada (lo usa la lista del súper de la casa)."""
+    member = {
+        "pk": _pk(group["gid"]), "sk": f"M#{mid}", "mid": mid, "name": name, "key_hash": key_hash,
+        "lines": lines, "amount": str(amount), "status": PENDING, "created_at": int(time.time()),
+        "phone": phone, "phone_masked": payments.mask_phone(phone) if phone else "", "ttl": group["ttl"],
+    }
+    db.put(member)
+    return member
 
 
 def load(gid: str) -> dict:
@@ -213,13 +244,12 @@ def view(group: dict, me: dict | None = None, admin: bool = False) -> dict:
         "shop_name": directory.shop_name(group["shop"]),
         "status": group["status"], "city": group["address"].get("city"),
         "order_name": group.get("order_name"), "closed_at": group.get("closed_at"),
+        "mode": group.get("mode"), "total": group.get("total"),
         "members": people, "paid_count": sum(1 for p in people if p["status"] == "PAID" and not p["late"]),
         "paid_total": str(paid_total), "admin": admin,
     }
     if admin:
-        a = group["address"]
-        out["address"] = ", ".join(x for x in [a.get("address1"), a.get("address2"), a.get("city"),
-                                                STATES.get(a.get("province"), ""), a.get("zip")] if x)
+        out["address"] = address_text(group["address"])
     if me:
         out["me"] = {
             "id": me["mid"], "name": me["name"], "amount": me["amount"], "status": me.get("status"),
@@ -271,7 +301,7 @@ def charge(group: dict, member: dict, phone: str = "") -> dict:
     if not phone:
         raise GroupError(400, "Tu celular debe tener 10 dígitos", "invalid_phone")
     hour = time.strftime("%Y%m%d%H")
-    if db.increment(f"RATE#push#{phone}#{hour}", "RATE", 7200) > 4 or \
+    if db.increment(f"RATE#push#{phone}#{hour}", "RATE", 7200) > MAX_PUSH_PER_PHONE_PER_HOUR or \
             db.increment(f"RATE#grouppush#{group['gid']}#{hour}", "RATE", 7200) > 60:
         raise GroupError(429, "Se mandaron demasiados cobros. Usa el QR o intenta en unos minutos.", "rate_limited")
     api_key, _ = payments.pey_credentials(group["shop"])
@@ -343,12 +373,19 @@ def handle_payment(shop: str, payload: dict) -> dict | None:
         # Pagó después de que se cerró el pedido: la tienda lo ve en su panel para devolverle el dinero.
         log.warning("Pago tardío en el grupo %s (%s): requiere devolución", gid, member["name"])
         db.update(f"SHOP#{shop}", f"GRP#{gid}", {"late_payments": True})
+        if group.get("casa"):
+            from . import casa
+            casa.post(group["casa"], "notice", f"⚠️ Llegó un pago de {member['name']} cuando el pedido ya estaba "
+                                               f"cerrado o cancelado. La tienda se lo va a devolver.")
         return member
     amount = Decimal(member["amount"])
     db.add_counters(f"SHOP#{shop}", f"GRP#{gid}", {"paid_count": 1, "paid_total": amount})
     db.update(f"SHOP#{shop}", f"GRP#{gid}", {"last_paid_at": now})
     db.add_counters(f"SHOP#{shop}", "STATS", {"paid_count": 1, "paid_total": amount,
                                               "fees_saved": payments.card_fee(amount), "channel_grupo": 1})
+    if group.get("casa"):
+        from . import casa  # import tardío: casa usa este módulo
+        casa.on_paid(group, member)
     return member
 
 
@@ -401,6 +438,8 @@ def close(group: dict) -> dict:
     paid = [m for m in people if m.get("status") == PAID]
     if not paid:
         raise GroupError(400, "Nadie ha pagado todavía", "nobody_paid")
+    if group.get("all_or_nothing") and len(paid) < len(people):
+        raise GroupError(409, "Falta que paguen todos para mandar el pedido", "not_all_paid")
     lock = f"group-close-{group['gid']}"
     if not db.acquire_lock(lock, seconds=60, wait=10):
         raise GroupError(409, "Ya se está cerrando el pedido", "busy")
@@ -435,30 +474,43 @@ def close(group: dict) -> dict:
         except Exception:  # noqa: BLE001
             log.warning("No se pudo etiquetar el pedido del grupo %s", group["gid"])
         group.update(values)
+        if group.get("casa"):
+            from . import casa
+            casa.on_closed(group, paid)
         return group
     finally:
         db.release_lock(lock)
 
 
+def all_paid(group: dict) -> bool:
+    people = members(group["gid"])
+    return bool(people) and all(m.get("status") == PAID for m in people)
+
+
 def _draft_input(group: dict, paid: list[dict]) -> dict:
     a = group["address"]
     first, _, last = group["organizer"].partition(" ")
-    full_address = ", ".join(x for x in [a.get("address1"), a.get("address2"), a.get("city"),
-                                         STATES.get(a.get("province"), ""), a.get("zip")] if x)
     lines, note = [], [f"Pedido en grupo «{group['title']}», organizado por {group['organizer']}.",
-                       f"Enviar a: {full_address}", "Cada persona pagó su parte con CoDi:"]
+                       f"Enviar a: {address_text(a)}", "Cada persona pagó su parte con CoDi:"]
+    for li in group.get("order_lines") or []:
+        # Pedido completo (lista del súper): las partes pueden no coincidir con productos (pago parejo).
+        line = {"variantId": li["variant_id"], "quantity": int(li["qty"])}
+        if li.get("for"):
+            line["customAttributes"] = [{"key": "Para", "value": li["for"]}]
+        lines.append(line)
     for m in paid:
-        for li in m.get("lines") or []:
-            lines.append({"variantId": li["variant_id"], "quantity": int(li["qty"]),
-                          "customAttributes": [{"key": "Para", "value": m["name"]}]})
-        note.append(f"• {m['name']}: {', '.join(_line_text(li) for li in m.get('lines') or [])} "
-                    f"(${Decimal(m['amount']):,.2f})")
+        if not group.get("order_lines"):
+            for li in m.get("lines") or []:
+                lines.append({"variantId": li["variant_id"], "quantity": int(li["qty"]),
+                              "customAttributes": [{"key": "Para", "value": m["name"]}]})
+        detail = ", ".join(_line_text(li) for li in m.get("lines") or [])
+        note.append(f"• {m['name']}: {detail + ' ' if detail else ''}(${Decimal(m['amount']):,.2f})")
     address = {"firstName": first, "lastName": last or "-", "address1": a["address1"],
                "address2": a.get("address2") or "", "city": a["city"], "zip": a["zip"], "countryCode": "MX"}
     if a.get("province"):
         address["provinceCode"] = a["province"]
     return {"lineItems": lines, "note": "\n".join(note), "shippingAddress": address,
-            "tags": ["pedido-en-grupo", "codi"]}
+            "tags": ["pedido-en-grupo", "codi"] + (["lista-del-super"] if group.get("casa") else [])}
 
 
 def recent(shop: str, limit: int = 20) -> list[dict]:

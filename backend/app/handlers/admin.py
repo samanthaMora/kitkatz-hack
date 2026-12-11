@@ -86,7 +86,7 @@ def _overview(shop: str, settings: dict) -> dict:
         },
         "urls": {
             "base": base,
-            "group_store": f"{base}/grupo/{shop.removesuffix('.myshopify.com')}",
+            "super_store": f"{base}/super/{shop.removesuffix('.myshopify.com')}",
             "pey_webhook": payments.pey_webhook_url(shop),
             "whatsapp_webhook": f"{base}/webhooks/whatsapp",
             "twilio_webhook": f"{base}/webhooks/twilio",

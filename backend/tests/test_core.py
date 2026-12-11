@@ -358,3 +358,117 @@ def test_group_pages_escape_and_handler_errors(monkeypatch):
     res = group.handler({"rawPath": "/g/abcDEF12345", "pathParameters": {"gid": "abcDEF12345"},
                          "requestContext": {"http": {"method": "GET"}}}, None)
     assert res["statusCode"] == 404 and "text/html" in res["headers"]["content-type"]
+
+
+def _casa_env(monkeypatch):
+    from app import casa, db, directory, groups, payments, pey, shopify
+    fake = _FakeDb()
+    fake.delete = lambda pk, sk: fake.items.pop((pk, sk), None)
+    for name in ("get", "put", "update", "add_counters", "increment", "query_prefix", "delete"):
+        monkeypatch.setattr(db, name, getattr(fake, name))
+    monkeypatch.setattr(db, "acquire_lock", lambda *a, **k: True)
+    monkeypatch.setattr(db, "release_lock", lambda *a: None)
+    monkeypatch.setattr(directory, "shop_name", lambda shop, item=None: "Súper")
+    monkeypatch.setattr(payments, "pey_credentials", lambda shop: ("k", "s"))
+    monkeypatch.setattr(groups, "catalog", lambda shop: [
+        {"id": "P1", "title": "Leche", "image": "", "variants": [{"id": "gid://shopify/ProductVariant/11", "title": "", "price": "0.01"}]},
+        {"id": "P2", "title": "Huevo", "image": "", "variants": [{"id": "gid://shopify/ProductVariant/22", "title": "", "price": "0.02"}]},
+    ])
+    monkeypatch.setattr(casa, "timeline", lambda cid, after=0, limit=200: sorted(
+        (dict(v) for (pk, sk), v in fake.items.items() if pk == f"CASA#{cid}" and sk.startswith("C#") and v["ts"] > after),
+        key=lambda m: m["ts"]))
+    pushes, drafts = [], []
+    monkeypatch.setattr(pey, "create_push", lambda *a, **k: pushes.append((a, k)) or {"transactionId": f"tx{len(pushes)}"})
+    monkeypatch.setattr(shopify, "create_draft_order", lambda shop, inp: drafts.append(inp) or {"id": "gid://shopify/DraftOrder/1"})
+    monkeypatch.setattr(shopify, "complete_draft_order", lambda shop, gid: {"id": "gid://shopify/Order/7", "name": "#1007"})
+    monkeypatch.setattr(shopify, "add_tags", lambda *a: None)
+    return fake, pushes, drafts
+
+
+def test_casa_list_and_even_split(monkeypatch):
+    from app import casa, groups
+    fake, pushes, drafts = _casa_env(monkeypatch)
+    shop = "t.myshopify.com"
+    addr = {"address1": "Reforma 1", "city": "CDMX", "zip": "06600", "province": "DF"}
+    cid, ana_key = casa.create(shop, {"name": "Depa", "person": "Ana", "phone": "5512345678", "address": addr})
+    house = casa.load(cid)
+    ana = casa.person_for(cid, *ana_key.split("."))
+    assert ana and not casa.person_for(cid, ana["pid"], "otra")
+    luis, _ = casa.join(house, "Luis", "5587654321")
+
+    # El asistente ve ids cortos; la lista junta lo de todos y recuerda quién pidió qué.
+    assert casa.add_item(house, ana, "11", 2)["title"] == "Leche"
+    casa.add_item(house, luis, "gid://shopify/ProductVariant/22", 1)
+    casa.add_item(house, luis, "11", 1)
+    assert casa.add_item(house, ana, "999", 1) is None
+    lst = casa.list_view(house)
+    assert lst["total"] == "0.05" and lst["count"] == 4
+    assert [b["qty"] for b in lst["items"][0]["by"]] == [2, 1]
+    casa.remove_item(house, luis, "11", 1)  # quita primero lo suyo
+    assert casa.list_view(house)["items"][0]["by"] == [{"pid": ana["pid"], "name": "Ana", "qty": 2}]
+
+    # Parejo: $0.04 entre 2; a cada quien le llega su cobro.
+    group = casa.checkout(house, ana, "parejo")
+    assert len(pushes) == 2 and {p[0][1] for p in pushes} == {0.02}
+    house = casa.load(cid)
+    with pytest.raises(groups.GroupError) as exc:
+        casa.add_item(house, ana, "11", 1)  # la lista se bloquea mientras se paga
+    assert exc.value.code == "round_open"
+    with pytest.raises(groups.GroupError):
+        casa.checkout(house, luis, "uno")
+
+    ref = lambda pid: {"externalMetadata": {"shop": shop, "kind": "group", "ref": f"{group['gid']}~{pid}"}}
+    groups.handle_payment(shop, {"amount": "0.02", "metadata": ref(ana["pid"])})
+    assert not drafts and casa.state(casa.load(cid), ana)["round"]["paid_count"] == 1
+    groups.handle_payment(shop, {"amount": "0.02", "metadata": ref(luis["pid"])})
+
+    # Al pagar todos, el pedido sale solo: lista vacía, "lo de siempre" guardado y aviso en el chat.
+    assert len(drafts) == 1
+    assert drafts[0]["lineItems"] == [
+        {"variantId": "gid://shopify/ProductVariant/11", "quantity": 2, "customAttributes": [{"key": "Para", "value": "Ana"}]},
+        {"variantId": "gid://shopify/ProductVariant/22", "quantity": 1, "customAttributes": [{"key": "Para", "value": "Luis"}]}]
+    house = casa.load(cid)
+    st = casa.state(house, luis)
+    assert "round" not in st and st["list"]["count"] == 0 and st["usual"] and st["last_order"]["name"] == "#1007"
+    texts = [m["text"] for m in st["messages"]]
+    assert any(t.startswith("✅ Ana pagó") for t in texts) and any(t.startswith("📦") for t in texts)
+
+    # "Lo de siempre" + cada quien lo suyo: solo paga quien tiene productos.
+    assert casa.add_usual(house, luis) == 2
+    casa.checkout(house, luis, "cada_quien")
+    assert len(pushes) == 3 and pushes[-1][0][1] == 0.04
+    house = casa.load(cid)
+    casa.cancel_round(house, luis)
+    assert casa.current_round(casa.load(cid)) is None and casa.list_view(casa.load(cid))["count"] == 3
+
+
+def test_casa_agent_history_and_tools(monkeypatch):
+    from app import casa, casa_agent
+    fake, _, _ = _casa_env(monkeypatch)
+    cid, key = casa.create("t.myshopify.com", {"name": "Depa", "person": "Ana", "phone": "5512345678",
+                                               "address": {"address1": "x 1", "city": "CDMX", "zip": "06600"}})
+    house = casa.load(cid)
+    ana = casa.person_for(cid, *key.split("."))
+    casa.post(cid, "user", "se acabó la leche", ana)
+    casa.post(cid, "user", "y huevo", ana)
+    turns, pending = casa_agent._history(cid)
+    assert [t["role"] for t in turns] == ["user"] and len(pending) == 2  # el saludo inicial no abre el historial
+    assert turns[0]["text"] == "Ana: se acabó la leche\nAna: y huevo"
+    out = casa_agent._run_tool(house, ana, "agregar_a_la_lista", {"productos": [{"id": "11", "cantidad": 2}, {"id": "77", "cantidad": 1}]})
+    assert "agregado: Leche" in out and "id 77 no existe" in out and "Total: $0.02" in out
+    assert "no hay un pedido anterior" in casa_agent._run_tool(house, ana, "agregar_lo_de_siempre", {})
+    assert "id 11: Leche" in casa_agent.system_prompt(house, "Súper")
+    for tool in casa_agent.TOOLS:
+        assert tool["strict"] and tool["input_schema"]["additionalProperties"] is False
+
+
+def test_casa_pages_and_image_validation(monkeypatch):
+    import base64
+    from app import casa_pages, casa
+    from app.handlers import casa as handler
+    html = casa_pages.app_page("abcDEF12345", "<Casa>", "<Tienda>")
+    assert "&lt;Casa&gt;" in html and "<Casa>" not in html
+    with pytest.raises(casa.CasaError):
+        handler._store_image("abcDEF12345", base64.b64encode(b"no soy una imagen").decode())
+    with pytest.raises(casa.CasaError):
+        handler._store_image("abcDEF12345", "%%%")
