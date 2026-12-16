@@ -202,6 +202,7 @@ transition:background-color .15s,transform .1s}
 .op strong{display:block;font-size:1.05rem;line-height:1.2}
 .op small{display:block;font-size:14px;font-weight:500;color:var(--gris)}
 .op:has(input:checked) small{color:var(--tinta)}
+.op:has(input:checked) strong::after{content:'Elegida';margin-left:8px;padding:1px 7px;border-radius:99px;background:var(--tinta);color:var(--maiz);font-size:12px;font-weight:700;font-stretch:100%;vertical-align:2px}
 .op::after{content:'';width:22px;height:22px;border:2px solid var(--trazo);border-radius:50%}
 .op:has(input:checked)::after{border-color:var(--tinta);background:var(--tinta);box-shadow:inset 0 0 0 4px var(--maiz)}
 .pista{font-size:14px;font-weight:500;color:var(--gris)}
@@ -373,10 +374,12 @@ const MODOS={
 function reparto(m){const M=MODOS[m];$('linea').textContent=M.linea;$('cobros').textContent=M.cobros;$('nota').textContent=M.nota;
  $('partes').innerHTML=GENTE.map((g,i)=>{const p=M.parte(g,i);return `<li><span>${g[0]}<small>${g[1]}</small></span><span class="monto ${p?'':'nada'}">${p?money(p):'no paga'}</span></li>`}).join('')}
 document.querySelectorAll('input[name=modo]').forEach(r=>r.onchange=()=>reparto(r.value));reparto('parejo');
-fetch('/api/super').then(r=>r.json()).then(d=>{const ss=d.stores||[];
+fetch('/api/super').then(r=>r.json()).then(d=>{const ss=(d.stores||[]).slice().sort((a,b)=>(a.kind==='cafe')-(b.kind==='cafe'));
  if(!ss.length){$('st').innerHTML='<p class="pista">Todavía no hay tiendas registradas.</p>';$('go').disabled=true;return}
  $('st').innerHTML=ss.map((s,i)=>`<label class="op"><input type="radio" name="tienda" value="${esc(s.id)}" ${i?'':'checked'}><span class="fotos">${(s.sample||[]).slice(0,3).map(p=>p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<i></i>').join('')}</span>
   <span><strong>${esc(s.name)}</strong><small>${esc(s.description||'')}${s.description&&s.count?' · ':''}${s.count?s.count+' productos':''}</small></span></label>`).join('');
+ const elegida=()=>{const t=document.querySelector('input[name=tienda]:checked');const s=t&&ss.find(x=>x.id===t.value);$('go').textContent=s?'Crear mi casa en '+s.name:'Crear mi casa'};
+ document.querySelectorAll('input[name=tienda]').forEach(r=>r.onchange=elegida);elegida();
  if(ss.length>1)$('n').textContent='Hay '+ss.length+' tiendas. Después pueden cambiar de tienda cuando quieran: cada una guarda su propia lista.';
  const e=$('s');Object.entries(d.states||{}).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;e.appendChild(o)});
 }).catch(()=>{$('st').innerHTML='<p class="pista">No se pudieron cargar las tiendas. Recarga la página.</p>'});

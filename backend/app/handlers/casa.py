@@ -121,6 +121,7 @@ def _route(event):
                 log.exception("No se pudo leer el catálogo de %s", e["shop"])
                 products = []
             out.append({"id": e["id"], "name": e["name"], "description": e["description"], "count": len(products),
+                        "kind": e.get("kind") or "super",
                         "sample": [{"title": p["title"], "image": p["image"]} for p in _sample(products)]})
         return http.respond(200, {"stores": out, "states": groups.STATES})
 
