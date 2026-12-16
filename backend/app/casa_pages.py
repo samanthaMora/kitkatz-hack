@@ -39,6 +39,11 @@ transition:background-color .15s,transform .1s}
 .barra nav a{display:inline-flex;align-items:center;min-height:48px;font-weight:700;text-decoration:none}
 .barra nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .barra :focus-visible{outline-color:var(--blanco)}
+.miscasas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px var(--m);background:var(--maiz);color:var(--tinta);border-bottom:2px solid var(--tinta)}
+.miscasas[hidden]{display:none}.miscasas strong{margin-right:4px;font-weight:800;font-stretch:112%}
+.casa{display:inline-flex;align-items:stretch;background:var(--blanco);border:2px solid var(--tinta);border-radius:8px;overflow:hidden}
+.casa a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;color:inherit;font-weight:700;text-decoration:none}.casa a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.casa button{width:44px;border:0;border-left:1.5px solid var(--trazo);background:none;color:var(--gris);font:inherit;font-size:1.3rem;line-height:1;cursor:pointer}.casa button:hover{background:var(--barro-3);color:var(--tinta)}
 
 .portada{display:grid;grid-template-rows:1fr auto;min-height:min(calc(100svh - 72px),920px)}
 .campo{display:grid;grid-template-columns:minmax(0,1fr) 42vw;background:var(--barro);color:var(--blanco)}
@@ -278,6 +283,24 @@ _PASOS = """<section class="pasos" id="como">
 <div class="esc esc-pagado" style="--i:4"><p class="pag">¡Pagado!</p><p class="pag-m monto">$258.00</p><p>Pedido #1042 · ya está en la tienda</p></div>
 </div></div></section>"""
 
+# Las casas de este navegador: se guardan en localStorage para poder volver a ellas desde la portada.
+_CASAS_JS = """const casas=()=>{try{const l=JSON.parse(localStorage.getItem('c:casas'));return Array.isArray(l)?l:[]}catch(_){return[]}};
+const guardaCasa=(id,name)=>{try{const l=casas(),c=l.find(x=>x.id===id);name=name||'Mi casa';if(c&&c.name===name&&!c.off)return;
+  localStorage.setItem('c:casas',JSON.stringify([{id,name},...l.filter(x=>x.id!==id)].slice(0,20)))}catch(_){}};
+"""
+
+_MISCASAS_JS = _CASAS_JS + """function pintaCasas(){const l=casas().filter(c=>!c.off),e=$('mc');e.hidden=!l.length;
+  e.innerHTML=l.length?'<strong>'+(l.length>1?'Tus casas':'Tu casa')+'</strong>'+l.map(c=>`<span class="casa"><a href="/c/${esc(c.id)}">${esc(c.name)} <span aria-hidden="true">→</span></a><button type="button" data-q="${esc(c.id)}" aria-label="Quitar ${esc(c.name)} de este dispositivo" title="Quitar de este dispositivo">×</button></span>`).join(''):'';
+  e.querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=casas().find(x=>x.id===b.dataset.q);
+    if(!c||!confirm('¿Quitar «'+c.name+'» de este dispositivo? La casa no se borra: puedes volver con su enlace.'))return;
+    localStorage.setItem('c:casas',JSON.stringify(casas().map(x=>x.id===c.id?{...x,off:1}:x)));pintaCasas()})}
+pintaCasas();
+// casas creadas antes de que existiera esta lista: su llave sigue guardada, solo falta el nombre
+Object.keys(localStorage).forEach(k=>{const m=/^c:([a-z0-9]+):k$/.exec(k);if(!m||casas().some(c=>c.id===m[1]))return;
+  fetch('/api/c/'+m[1],{headers:{'x-member':localStorage.getItem(k)}}).then(r=>{if(r.status===404){localStorage.removeItem(k);return null}return r.ok?r.json():null})
+   .then(d=>{if(d&&d.name&&!d.need_join){guardaCasa(m[1],d.name);pintaCasas()}}).catch(()=>{})});
+"""
+
 _CAMPOS = """<div><label for="nc">¿Cómo se llama tu casa?</label><input id="nc" maxlength="40" placeholder="Ej. Depa de Reforma, Familia López"></div>
 <div class="par"><div><label for="o">Tu nombre</label><input id="o" maxlength="30" autocomplete="given-name" required></div>
 <div><label for="ph">Tu celular (para CoDi)</label><input id="ph" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="10 dígitos" required></div></div>
@@ -298,6 +321,7 @@ _PIE = """<footer class="pie oscuro">
 _DIRECTORY = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</a>
 <nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#pagar">Cómo se paga</a><a href="#dudas">Dudas</a><a href="#negocio">Para tu tienda</a></nav>
 <a class="btn btn-chico" href="#crear">Crear mi casa</a></header>
+<div class="miscasas" id="mc" aria-label="Tus casas guardadas en este dispositivo" hidden></div>
 <main>
 <section class="portada">
 <div class="campo"><div class="titular"><p class="sello">Con asistente de IA · Pagos con CoDi</p>
@@ -374,6 +398,7 @@ const MODOS={
 function reparto(m){const M=MODOS[m];$('linea').textContent=M.linea;$('cobros').textContent=M.cobros;$('nota').textContent=M.nota;
  $('partes').innerHTML=GENTE.map((g,i)=>{const p=M.parte(g,i);return `<li><span>${g[0]}<small>${g[1]}</small></span><span class="monto ${p?'':'nada'}">${p?money(p):'no paga'}</span></li>`}).join('')}
 document.querySelectorAll('input[name=modo]').forEach(r=>r.onchange=()=>reparto(r.value));reparto('parejo');
+""" + _MISCASAS_JS + """
 fetch('/api/super').then(r=>r.json()).then(d=>{const ss=(d.stores||[]).slice().sort((a,b)=>(a.kind==='cafe')-(b.kind==='cafe'));
  if(!ss.length){$('st').innerHTML='<p class="pista">Todavía no hay tiendas registradas.</p>';$('go').disabled=true;return}
  $('st').innerHTML=ss.map((s,i)=>`<label class="op"><input type="radio" name="tienda" value="${esc(s.id)}" ${i?'':'checked'}><span class="fotos">${(s.sample||[]).slice(0,3).map(p=>p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'<i></i>').join('')}</span>
@@ -389,13 +414,14 @@ $('f').onsubmit=async e=>{e.preventDefault();$('e').textContent='';
   try{const r=await fetch('/api/super/'+encodeURIComponent(t.value),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
     name:$('nc').value,person:$('o').value,phone:$('ph').value,address:{address1:$('a1').value,address2:$('a2').value,city:$('c').value,zip:$('z').value,province:$('s').value}})});
     const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'No se pudo crear la casa');
-    localStorage.setItem('c:'+d.id+':k',d.key);location.href='/c/'+d.id;
+    localStorage.setItem('c:'+d.id+':k',d.key);guardaCasa(d.id,$('nc').value.trim());location.href='/c/'+d.id;
   }catch(err){$('e').textContent=err.message;$('go').disabled=false}};
 </script></body></html>"""
 
 _STORE = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</a>
 <nav aria-label="Secciones"><a href="#como">Cómo funciona</a><a href="#catalogo">__K_NAV__</a><a href="/#crear">Otras tiendas</a></nav>
 <a class="btn btn-chico" href="#crear">Crear mi casa</a></header>
+<div class="miscasas" id="mc" aria-label="Tus casas guardadas en este dispositivo" hidden></div>
 <main>
 <section class="portada">
 <div class="campo"><div class="titular"><p class="sello">Estás en __SHOP__</p>
@@ -424,7 +450,7 @@ _STORE = _HEAD + """<header class="barra"><a class="logo" href="/">cobrito</a>
 const SHOP=__SHOP_JSON__;const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
-fetch('/api/super/'+SHOP).then(r=>r.json()).then(d=>{
+""" + _MISCASAS_JS + """fetch('/api/super/'+SHOP).then(r=>r.json()).then(d=>{
   const ps=d.products||[];
   const porPasillo={};ps.forEach(p=>(porPasillo[p.type||'']=porPasillo[p.type||'']||[]).push(p));
   const filas=Object.values(porPasillo),muestra=[];for(let i=0;muestra.length<Math.min(24,ps.length);i++)filas.forEach(f=>{if(f[i]&&muestra.length<24)muestra.push(f[i])});
@@ -436,7 +462,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('e').textContent='';$('go').disab
   try{const r=await fetch('/api/super/'+SHOP,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
     name:$('nc').value,person:$('o').value,phone:$('ph').value,address:{address1:$('a1').value,address2:$('a2').value,city:$('c').value,zip:$('z').value,province:$('s').value}})});
     const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'No se pudo crear la casa');
-    localStorage.setItem('c:'+d.id+':k',d.key);location.href='/c/'+d.id;
+    localStorage.setItem('c:'+d.id+':k',d.key);guardaCasa(d.id,$('nc').value.trim());location.href='/c/'+d.id;
   }catch(err){$('e').textContent=err.message;$('go').disabled=false}};
 </script></body></html>"""
 
@@ -546,7 +572,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
 const COLORS=['#7c4dff','#5F6B2D','#ff7a00','#1e88e5','#c2185b','#00897b','#6d4c41','#5e35b1'];
 const color=s=>COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
-const KK='c:'+CID+':k';let key=localStorage.getItem(KK)||'';
+""" + _CASAS_JS + """const KK='c:'+CID+':k';let key=localStorage.getItem(KK)||'';
 let D=null,P=[],last=0,seen=new Set(),busy=false,fast=0,left=0,listSig='',roundSig='',mode='cada_quien',hideOrder=+localStorage.getItem('c:'+CID+':ho')||0;
 const url=location.origin+'/c/'+CID;
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3200)}
@@ -567,7 +593,7 @@ $('inv').onclick=async()=>{const text=`🛒 Únete a la lista del súper de «${
 function render(d){
   if(d.key){key=d.key;localStorage.setItem(KK,key)}
   if(d.need_join){$('jn').textContent=d.name;$('jw').textContent=d.people.length?'Ya están: '+d.people.map(p=>p.name).join(', '):'';$('sjoin').classList.add('on');D=d;return}
-  $('sjoin').classList.remove('on');const first=!D||D.need_join;const moved=D&&D.shop&&D.shop!==d.shop;D=d;
+  $('sjoin').classList.remove('on');guardaCasa(CID,d.name);const first=!D||D.need_join;const moved=D&&D.shop&&D.shop!==d.shop;D=d;
   if(d.products)P=d.products;else if(moved){P=[];$('scat').classList.remove('on')}
   const many=(d.stores||[]).length>1;
   $('hn').textContent=d.name;$('hs').textContent=`${many?'🏪 ':'Súper en '}${d.shop_name}${many?' ▾':''} · ${d.people.map(p=>p.name).join(', ')}`;
